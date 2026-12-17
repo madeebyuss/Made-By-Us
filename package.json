@@ -1,0 +1,62 @@
+{
+  "name": "made-by-us",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Made By Us: public website, unified admin panel and Windows desktop app",
+  "author": "Made By Us",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "dev:website": "vite apps/website --port 5174",
+    "dev:admin": "vite apps/admin --port 5173",
+    "build:admin": "vite build apps/admin",
+    "website:build": "node scripts/build-website.mjs",
+    "test": "node --test \"tests/**/*.test.js\"",
+    "desktop:dev": "cross-env ELECTRON_START_URL=http://localhost:5173 electron .",
+    "desktop:build": "npm run build:admin && electron-builder --win nsis",
+    "desktop:pack": "npm run build:admin && electron-builder --win --dir"
+  },
+  "devDependencies": {
+    "@supabase/supabase-js": "^2.45.0",
+    "cross-env": "^7.0.3",
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8",
+    "jsdom": "^25.0.0",
+    "jspdf": "2.5.1",
+    "jspdf-autotable": "3.5.31",
+    "vite": "^5.4.0"
+  },
+  "build": {
+    "appId": "studio.madebyus.admin",
+    "productName": "Made By Us Admin",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "desktop/**",
+      "apps/admin/dist/**",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false
+    }
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
