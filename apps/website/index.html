@@ -230,7 +230,9 @@ footer{background:var(--ink);color:var(--chalk);padding:3rem 0 1.4rem;border-rad
 .pj .ft h3{font-size:1.5rem}.pj .ft p{opacity:.8;font-size:1rem}
 .pj .ar{width:2.7rem;height:2.7rem;border-radius:50%;display:grid;place-items:center;transition:transform .5s cubic-bezier(.2,.8,.1,1)}
 .pj:hover .ar{transform:rotate(-45deg) scale(1.1)}
-@media(max-width:860px){.pj,.pj:nth-child(n){grid-column:span 12}.pj .vz{min-height:240px}}
+.live-demo{display:inline-flex;align-items:center;gap:.45rem;min-height:2.7rem;padding:.65rem 1rem;border-radius:999px;text-decoration:none;white-space:nowrap;font-weight:700;font-size:.9rem;background:var(--ink);color:var(--paper);margin-left:1rem}
+.live-demo:hover{text-decoration:underline}
+@media(max-width:860px){.pj,.pj:nth-child(n){grid-column:span 12}.pj .vz{min-height:240px}.pj .ft{align-items:flex-end}.live-demo{margin-left:.5rem;font-size:.82rem;padding:.55rem .8rem}}
 /* services */
 .svg2{display:grid;grid-template-columns:repeat(12,1fr);gap:1.1rem}
 .gp{position:relative;border-radius:1.5rem;padding:1.6rem;overflow:hidden;isolation:isolate}
@@ -337,11 +339,11 @@ footer{background:var(--ink);color:var(--chalk);padding:3rem 0 1.4rem;border-rad
 <div class="tk" aria-hidden="true"><div id="tk"></div></div>
 
 <section class="sec" id="work"><div class="w">
-<div class="hd"><div><p class="sub ui rv">Selected work</p><h2 data-split data-cms="work.title">Six concept projects, each with its own character.</h2></div><p class="mut rv" data-cms="work.note">Our own concept projects, not client work. We’ll develop and deploy them later.</p></div>
+<div class="hd"><div><p class="sub ui rv">Selected work</p><h2 data-split data-cms="work.title">Six live projects, each with its own character.</h2></div><p class="mut rv" data-cms="work.note">Explore our live demo websites.</p></div>
 <div class="pjg" id="pjg"></div></div><img class="media-slot" data-media-slot="work" alt=""></section>
 
 <section class="sec cd" id="services"><div class="w">
-<div class="hd"><div><p class="sub ui rv">Services</p><h2 data-split data-cms="services.title">Twelve ways we can help build your idea.</h2></div><p class="mut rv" data-cms="services.note">From a single landing page to the software that runs your business.</p></div>
+<div class="hd"><div><p class="sub ui rv">Services</p><h2 data-split data-cms="services.title">Eleven ways we can help build your idea.</h2></div><p class="mut rv" data-cms="services.note">From a single landing page to the software that runs your business.</p></div>
 <div class="svg2" id="svg2"></div></div></section>
 
 <section class="sec" id="studio"><div class="w sd">
@@ -378,7 +380,7 @@ footer{background:var(--ink);color:var(--chalk);padding:3rem 0 1.4rem;border-rad
 <div class="f"><input id="n" placeholder=" " autocomplete="name" aria-describedby="er-n"><label for="n">Name</label><p class="er" id="er-n" role="alert"></p></div>
 <div class="f"><input id="e" type="email" placeholder=" " autocomplete="email" aria-describedby="er-e"><label for="e">Email</label><p class="er" id="er-e" role="alert"></p></div>
 <div class="f"><input id="c" placeholder=" " autocomplete="organization"><label for="c">Business / Company Name (optional)</label></div>
-<div class="f"><select id="t" aria-describedby="er-t"><option value="" selected disabled hidden></option><option>Website</option><option>E-commerce store</option><option>Custom web application</option><option>Business management system (ERP, school, restaurant or hotel)</option><option>UI/UX or brand identity</option><option>Redesign or maintenance</option><option>Other</option></select><label for="t">Type of Project</label><p class="er" id="er-t" role="alert"></p></div>
+<div class="f"><select id="t" aria-describedby="er-t"><option value="" selected disabled hidden></option><option>Website</option><option>E-commerce store</option><option>Custom web application</option><option>Business management system (ERP, school, restaurant or hotel)</option><option>Brand identity</option><option>Redesign or maintenance</option><option>Other</option></select><label for="t">Type of Project</label><p class="er" id="er-t" role="alert"></p></div>
 <div class="f"><textarea id="m" rows="4" placeholder=" " aria-describedby="er-m"></textarea><label for="m">Project Description</label><p class="er" id="er-m" role="alert"></p></div>
 <div><button class="btn ui" type="submit"><span>Start a Project</span></button><p id="ok" role="status" hidden></p>
 <p class="nt">Preview note: this form is not connected to a backend yet, so nothing is sent. Before launch, connect a form service or server action (for example Resend or Formspree) and add our receiving email.</p></div></form></div></div><img class="media-slot" data-media-slot="contact" alt=""></section>
@@ -401,23 +403,26 @@ arch:a('inset:0;border-radius:999px 999px 0 0;background:#2338FF')+a('left:34%;r
 tag:a('inset:6%;border-radius:1.2rem;background:#F0E7B0;rotate:10deg')+a('right:0;bottom:6%;width:38%;aspect-ratio:1;border-radius:50%;background:#0D0F1E'),
 house:a('left:8%;right:8%;bottom:0;height:56%;background:#2338FF')+a('left:0;right:0;top:6%;height:44%;background:#0D0F1E;clip-path:polygon(50% 0,100% 100%,0 100%)'),
 plus:a('left:34%;right:34%;top:6%;bottom:6%;border-radius:.6rem;background:#2338FF')+a('top:34%;bottom:34%;left:6%;right:6%;border-radius:.6rem;background:#2338FF')};
-// name, category, card bg, card fg, mock bg, mock fg, mock accent, shape, phone, position
-const P=[['DineCraft','Restaurant Website','#F0E7B0','#0D0F1E','#F1F0EA','#0D0F1E','#2338FF','plate',0,'left:8%;top:8%;rotate:-3deg'],
-['FitForge','Gym Website','#0D0F1E','#F1F0EA','#15182c','#F1F0EA','#C9C4FF','ring',1,'left:6%;top:10%;rotate:2deg'],
-['EduNest','School Website','#C9C4FF','#0D0F1E','#F1F0EA','#0D0F1E','#2338FF','arch',0,'right:5%;top:8%;rotate:3deg'],
-['ShopSphere','E-commerce Website','#2338FF','#F1F0EA','#F0E7B0','#0D0F1E','#2338FF','tag',1,'left:10%;top:6%;rotate:-2deg'],
-['EstateFlow','Real Estate Website','#E6E4DA','#0D0F1E','#F1F0EA','#0D0F1E','#2338FF','house',0,'right:8%;top:8%;rotate:-3deg'],
-['CarePoint','Clinic Website','#DCE2FF','#0D0F1E','#fff','#0D0F1E','#2338FF','plus',1,'left:6%;top:8%;rotate:3deg']];
+// name, category, card bg, card fg, mock bg, mock fg, mock accent, shape, phone, position, live demo URL
+const P=[['Real Estate','Real Estate Website','#E6E4DA','#0D0F1E','#F1F0EA','#0D0F1E','#2338FF','house',0,'right:8%;top:8%;rotate:-3deg','https://real-estate-594bib.freebuff.site/'],
+['Gym Website','Gym Website','#0D0F1E','#F1F0EA','#15182c','#F1F0EA','#C9C4FF','ring',1,'left:6%;top:10%;rotate:2deg','https://gym-aock7s.freebuff.site/'],
+['E-Commerce Website','E-Commerce Website','#2338FF','#F1F0EA','#F0E7B0','#0D0F1E','#2338FF','tag',1,'left:10%;top:6%;rotate:-2deg','https://ecommerce-nk2ox8.freebuff.site/'],
+['CarePoint','Clinic Website','#DCE2FF','#0D0F1E','#fff','#0D0F1E','#2338FF','plus',1,'left:6%;top:8%;rotate:3deg','https://carepoint.freebuff.site/'],
+['EduNest','School Website','#C9C4FF','#0D0F1E','#F1F0EA','#0D0F1E','#2338FF','arch',0,'right:5%;top:8%;rotate:3deg','https://edunest.freebuff.site/'],
+['Dine Craft','Restaurant Website','#F0E7B0','#0D0F1E','#F1F0EA','#0D0F1E','#2338FF','plate',0,'left:8%;top:8%;rotate:-3deg','https://dineCraft.freebuff.site/']];
 const ph='<div class="ph" style="background:#0D0F1E"><div><u></u><s></s><s></s><b></b></div></div>';
-$('#pjg')[0].innerHTML=P.map((p,i)=>`<a class="pj rv" href="#contact" style="background:${p[2]};color:${p[3]}" aria-label="${p[0]}, ${p[1]}, concept project. Start a project."><div class="top"><span class="ui">0${i+1}</span><span class="chip">Concept Project</span></div><div class="vz" style="background:${p[3]=='#F1F0EA'?'#ffffff1a':'#0d0f1e12'}">${mock(p[4],p[5],p[6],p[0].toLowerCase()+' · concept',SH[p[7]]).replace('class="bw"',`class="bw" style="${p[9]}"`)}${p[8]?ph:''}</div><div class="ft"><div><h3>${p[0]}</h3><p>${p[1]}</p></div><span class="ar" style="background:${p[3]};color:${p[2]}"><span aria-hidden="true">→</span></span></div></a>`).join('');
+$('#pjg')[0].innerHTML=P.map((p,i)=>{
+const live=Boolean(p[10]);
+const cardContent=`<div class="top"><span class="ui">0${i+1}</span><span class="chip">${live?'Live Demo':'Concept Project'}</span></div><div class="vz" style="background:${p[3]=='#F1F0EA'?'#ffffff1a':'#0d0f1e12'}">${mock(p[4],p[5],p[6],p[0].toLowerCase()+(live?'':' · concept'),SH[p[7]]).replace('class="bw"',`class="bw" style="${p[9]}"`)}${p[8]?ph:''}</div><div class="ft"><div><h3>${p[0]}</h3><p>${p[1]}</p></div>${live?`<a class="live-demo" href="${p[10]}" target="_blank" rel="noopener noreferrer" aria-label="Live demo of ${p[0]}">Live Demo <span aria-hidden="true">↗</span></a>`:`<span class="ar" style="background:${p[3]};color:${p[2]}"><span aria-hidden="true">→</span></span>`}</div>`;
+return live?`<article class="pj rv" style="background:${p[2]};color:${p[3]}" aria-label="${p[0]}, ${p[1]}">${cardContent}</article>`:`<a class="pj rv" href="#contact" style="background:${p[2]};color:${p[3]}" aria-label="${p[0]}, ${p[1]}, concept project. Start a project.">${cardContent}</a>`;
+}).join('');
 const wd=P.concat(P);
-$('#wall .cols>div').forEach((c,k)=>{const r=P.slice(k*2).concat(P.slice(0,k*2));c.innerHTML=r.concat(r).map(p=>mock(p[4],p[5],p[6],p[0].toLowerCase()+' · concept',SH[p[7]])).join('')});
+$('#wall .cols>div').forEach((c,k)=>{const r=P.slice(k*2).concat(P.slice(0,k*2));c.innerHTML=r.concat(r).map(p=>mock(p[4],p[5],p[6],p[0].toLowerCase(),SH[p[7]])).join('')});
 // services
 const S=[['Website Design & Development','Modern, responsive and visually engaging websites built for businesses.','<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18"/>'],
 ['E-commerce Website Development','Online stores with product catalogs, shopping carts and secure checkout experiences.','<path d="M3 4h3l2 11h10l2-8H7"/><circle cx="10" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>'],
 ['Custom Web Application Development','Custom web-based applications designed around specific business requirements.','<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M16.5 13v7M13 16.5h7"/>'],
 ['ERP & Business Management Systems','Smart business management solutions to simplify and manage daily operations.','<path d="M5 20V11M11 20V5M17 20v-6M3 20h18"/>'],
-['UI/UX Design','User-friendly interfaces and thoughtful experiences that make products easy to use.','<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>'],
 ['Brand Identity & Logo Design','Distinctive visual identities, logos and brand systems for businesses.','<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>'],
 ['Website Redesign & Modernization','Transform outdated websites into modern, attractive and responsive experiences.','<path d="M20 12a8 8 0 10-2.5 5.8"/><path d="M20 5v5h-5"/>'],
 ['Website Maintenance & Support','Ongoing updates, improvements, maintenance and technical support.','<path d="M14 6a4 4 0 005 5l-9 9a2.1 2.1 0 01-3-3l9-9a4 4 0 01-2-2z"/>'],
@@ -425,9 +430,9 @@ const S=[['Website Design & Development','Modern, responsive and visually engagi
 ['Landing Page Design','High-converting landing pages for products, campaigns and business promotions.','<path d="M4 4h16v6H4zM4 14h10M4 18h6"/>'],
 ['School Management Systems','Digital solutions to manage school administration and academic activities.','<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>'],
 ['Restaurant & Hotel Management Systems','Business software and digital solutions for restaurant and hospitality operations.','<path d="M6 3v8M9 3v8M6 7h3M7.5 11v10M17 3c-2 2-2 6 0 8v10"/>']];
-const G=[['g1','Build','Websites, stores and web apps',[0,1,2]],['g2','Systems','Software for running a business',[3,10,11]],['g3','Design','Interfaces, brands and pages',[4,5,9]],['g4','Improve','Keep your site fresh, fast and found',[6,7,8]]];
+const G=[['g1','Build','Websites, stores and web apps',[0,1,2]],['g2','Systems','Software for running a business',[3,9,10]],['g3','Design','Brands and pages',[4,8]],['g4','Improve','Keep your site fresh, fast and found',[5,6,7]]];
 $('#svg2')[0].innerHTML=G.map(g=>`<div class="gp ${g[0]} rv"><h3>${g[1]}</h3><p class="gs">${g[2]}</p>${g[3].map(i=>`<div class="sr"><svg viewBox="0 0 24 24" aria-hidden="true">${S[i][2]}</svg><div><span class="sn ui">${String(i+1).padStart(2,'0')}</span><h3>${S[i][0]}</h3><p>${S[i][1]}</p></div></div>`).join('')}</div>`).join('');
-const FS=['Website Design & Development','E-commerce Development','Custom Web Applications','ERP & Business Systems','UI/UX Design','Brand Identity & Logo','Website Redesign','Maintenance & Support','SEO & Performance','Landing Pages','School Management','Restaurant & Hotel Systems'];
+const FS=['Website Design & Development','E-commerce Development','Custom Web Applications','ERP & Business Systems','Brand Identity & Logo','Website Redesign','Maintenance & Support','SEO & Performance','Landing Pages','School Management','Restaurant & Hotel Systems'];
 $('#fs')[0].innerHTML=FS.map(x=>`<a href="#services">${x}</a>`).join('');
 // process
 const ic=(c)=>c;

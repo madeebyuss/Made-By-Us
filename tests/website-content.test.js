@@ -14,3 +14,29 @@ test('approved media slot URLs are applied and unsafe URLs are ignored', () => {
   const unsafe = applyContent(html, { mediaSlots: [{ id: 'hero', url: 'javascript:alert(1)' }] });
   assert.ok(!unsafe.includes('javascript:alert(1)'));
 });
+test('live project demos and the eleven remaining services are represented', () => {
+  for (const url of [
+    'https://real-estate-594bib.freebuff.site/',
+    'https://gym-aock7s.freebuff.site/',
+    'https://ecommerce-nk2ox8.freebuff.site/',
+    'https://carepoint.freebuff.site/',
+    'https://edunest.freebuff.site/',
+    'https://dineCraft.freebuff.site/'
+  ]) assert.ok(html.includes(url), `missing live demo: ${url}`);
+  assert.match(html, /target="_blank"/);
+  assert.ok(!html.includes('UI/UX Design'));
+  assert.ok(!html.includes('UI Design'));
+  for (const service of [
+    'Website Design & Development',
+    'E-commerce Website Development',
+    'Custom Web Application Development',
+    'ERP & Business Management Systems',
+    'Brand Identity & Logo Design',
+    'Website Redesign & Modernization',
+    'Website Maintenance & Support',
+    'SEO & Website Performance Optimization',
+    'Landing Page Design',
+    'School Management Systems',
+    'Restaurant & Hotel Management Systems'
+  ]) assert.ok(html.includes(service), `missing service: ${service}`);
+});
