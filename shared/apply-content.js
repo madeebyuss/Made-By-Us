@@ -32,5 +32,22 @@ export function applyContent(html, content = {}) {
     const re = new RegExp(`<img([^>]*?)data-media-slot="${slot.id}"([^>]*)>`);
     html = html.replace(re, (m, a, b) => `<img${a} data-media-slot="${slot.id}"${b.replace(/\s*alt="[^"]*"/, '')} src="${escA(url)}" alt="${escA(slot.alt || '')}">`);
   }
+  if (Array.isArray(content.testimonials)) {
+    const testimonials = content.testimonials.map((item) => {
+      if (!item || typeof item !== 'object') return null;
+      if (item.visible === false) return null;
+      const name = String(item.name || '').trim(), text = String(item.text || '').trim();
+      const company = String(item.company || '').trim();
+      const designation = String(item.designation || '').trim();
+      const photo = String(item.photo || '').trim();
+      const rating = item.rating == null ? null : Number(item.rating);
+      if (name.length < 2 || name.length > 120 || text.length < 10 || text.length > 2000 || company.length > 160 || designation.length > 160) return null;
+      if (photo && (!/^https:\/\/[^"'<>\s]+$/i.test(photo) || photo.length > 2048)) return null;
+      if (rating !== null && (!Number.isInteger(rating) || rating < 1 || rating > 5)) return null;
+      return { name, company, designation, text, photo, rating, order: Number(item.order) || 0 };
+    }).filter(Boolean).sort((a, b) => a.order - b.order);
+    const embedded = JSON.stringify(testimonials).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
+    html = html.replace('const TESTIMONIALS=[];', `const TESTIMONIALS=${embedded};`);
+  }
   return html;
 }
