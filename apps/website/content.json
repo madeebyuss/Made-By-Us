@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "publishedAt": "2026-12-30T15:10:46.793+00:00",
+  "values": {},
+  "show": {
+    "work": true
+  },
+  "mediaSlots": [],
+  "testimonials": [
+    {
+      "name": "V Srinivasulu",
+      "company": "Rising Star Kids Play School",
+      "text": "Working with Made By Us has been a wonderful experience. The team understood our requirements perfectly and delivered a professional, visually appealing website that reflects our school's identity. We truly appreciate their creativity, attention to detail, smooth communication, and commitment to quality. Highly recommended for anyone looking for reliable and professional web development services.",
+      "rating": 5,
+      "photo": "",
+      "order": 0
+    }
+  ]
+}
