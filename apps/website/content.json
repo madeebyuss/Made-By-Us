@@ -1,7 +1,9 @@
 {
   "version": 1,
-  "publishedAt": "2026-12-30T15:10:46.793+00:00",
-  "values": {},
+  "publishedAt": "2026-12-30T15:34:30.489+00:00",
+  "values": {
+    "contact.email": "madeebyuss@gmail.com"
+  },
   "show": {
     "work": true
   },
