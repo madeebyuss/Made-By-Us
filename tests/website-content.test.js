@@ -14,7 +14,7 @@ test('approved media slot URLs are applied and unsafe URLs are ignored', () => {
   const unsafe = applyContent(html, { mediaSlots: [{ id: 'hero', url: 'javascript:alert(1)' }] });
   assert.ok(!unsafe.includes('javascript:alert(1)'));
 });
-test('live project demos and the eleven remaining services are represented', () => {
+test('live project demos, the existing services, and requested service updates are represented', () => {
   for (const url of [
     'https://real-estate-594bib.freebuff.site/',
     'https://gym-aock7s.freebuff.site/',
@@ -37,6 +37,30 @@ test('live project demos and the eleven remaining services are represented', () 
     'SEO & Website Performance Optimization',
     'Landing Page Design',
     'School Management Systems',
-    'Restaurant & Hotel Management Systems'
+    'Restaurant & Hotel Management Systems',
+    'Business Process Automation',
+    'Blog Management & Publishing',
+    'Website Content Writing'
   ]) assert.ok(html.includes(service), `missing service: ${service}`);
+});
+test('live project cards reference captured website screenshots', () => {
+  assert.ok(html.includes('class="browser-frame"'));
+  for (const image of ['real-estate.jpg', 'gym.jpg', 'ecommerce.jpg', 'carepoint.jpg', 'edunest.jpg', 'dinecraft.jpg']) {
+    assert.ok(html.includes(`'${image}'`), `missing project data entry: ${image}`);
+    const file = new URL(`../apps/website/assets/projects/${image}`, import.meta.url);
+    assert.ok(fs.existsSync(file) && fs.statSync(file).size > 0, `missing preview asset: ${image}`);
+  }
+  assert.ok(html.includes('src="assets/projects/${p[11]}"'), 'missing project screenshot template');
+});
+test('the opening logo draw geometry and timing remain unchanged', () => {
+  assert.ok(html.includes('#ld path{stroke-dasharray:100;stroke-dashoffset:100;animation:dr 1.3s .1s cubic-bezier(.6,0,.2,1) forwards}'));
+  assert.ok(html.includes('<svg width="120" height="98" viewBox="4 0 88 72">'));
+  assert.ok(html.includes('d="M8 80V-4L29 38 50-4V80"'));
+  assert.ok(html.includes('d="M50 4H64a15 15 0 010 30H50M50 34H68a17 17 0 010 34H50"'));
+});
+test('glass styling preserves the original circular badge animation and positioning', () => {
+  assert.ok(html.includes('.bd{right:-1%;top:0;width:120px;height:120px;color:var(--but);animation:spin 18s linear infinite}'));
+  assert.ok(html.includes('@keyframes spin{to{rotate:360deg}}'));
+  assert.ok(html.includes('.hb{position:absolute;left:clamp(1.2rem,4vw,3.5rem);bottom:2.2rem;top:auto;right:auto;margin:0;width:104px;height:104px;z-index:3}'));
+  assert.ok(html.includes('@media(max-width:900px){.hero{padding-bottom:8rem}.hb{width:84px;height:84px;bottom:1.6rem;left:1.1rem}}'));
 });

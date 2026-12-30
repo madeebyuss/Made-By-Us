@@ -4,6 +4,7 @@ import { store } from './store.js';
 import { num, sum, pendingFor, monthKey, toCSV } from '../../../shared/calc.js';
 import { SCHEMA, SECTION_IDS, diffContent } from '../../../shared/website-schema.js';
 import { exportLegacyData, migrateLegacyData, restoreLegacySnapshot } from './migration.js';
+import { initAppointments } from './appointments.js';
 const $ = (q, c = document) => c.querySelector(q), $$ = (q, c = document) => [...c.querySelectorAll(q)];
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const inr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
@@ -14,9 +15,9 @@ const today = () => new Date().toISOString().slice(0, 10);
 // ---- dialogs
 function ensureDialogs() {
   if ($('#gdlg')) return;
-  document.body.insertAdjacentHTML('beforeend', `<dialog id="gdlg"><form id="gdf" novalidate><div class="dh"><h2 id="gdt"></h2><button type="button" class="b o s" id="gdx" style="color:#fff;border-color:#fff5">Close</button></div><div class="db" id="gdb"></div><div class="df"><p class="msg e" id="gdm" style="margin:0 auto 0 0" role="alert"></p><button class="b" type="submit">Save</button></div></form></dialog>
+  document.body.insertAdjacentHTML('beforeend', `<dialog id="gdlg"><form id="gdf" novalidate><div class="dh"><h2 id="gdt"></h2><button type="button" class="b o s" id="gdx">Close</button></div><div class="db" id="gdb"></div><div class="df"><p class="msg e" id="gdm" style="margin:0 auto 0 0" role="alert"></p><button class="b" type="submit">Save</button></div></form></dialog>
 <dialog id="gcf"><div class="dh"><h2>Please confirm</h2></div><div class="db" style="grid-template-columns:1fr"><p id="gct"></p></div><div class="df"><button class="b o" id="gcn" type="button">Cancel</button><button class="b r" id="gcy" type="button">Confirm</button></div></dialog>
-<dialog id="gvw"><div class="dh"><h2 id="gvt"></h2><button class="b o s" id="gvx" style="color:#fff;border-color:#fff5">Close</button></div><div class="db" id="gvb" style="grid-template-columns:1fr"></div></dialog>`);
+<dialog id="gvw"><div class="dh"><h2 id="gvt"></h2><button class="b o s" id="gvx">Close</button></div><div class="db" id="gvb" style="grid-template-columns:1fr"></div></dialog>`);
   $('#gdx').onclick = () => $('#gdlg').close(); $('#gvx').onclick = () => $('#gvw').close();
 }
 const ask = (t, fn) => { $('#gct').textContent = t; $('#gcy').onclick = async () => { $('#gcf').close(); try { await fn(); } catch (error) { toast(error.message, false); } }; $('#gcn').onclick = () => $('#gcf').close(); $('#gcf').showModal(); };
@@ -295,9 +296,9 @@ function migrationPanel() {
   };
 }
 // ---- router + sidebar
-const NAV = [['#/dash', 'Dashboard'], ['h', 'Website Management'], ['#/web/homepage', 'Homepage'], ['#/web/pages', 'Pages & Sections'], ['#/web/editor', 'Content Editor'], ['#/web/media', 'Images & Media'], ['#/web/settings', 'Website Settings'], ['#/web/seo', 'SEO Settings'], ['#/web/navfooter', 'Navigation & Footer'],
+const NAV = [['#/dash', 'Dashboard'], ['h', 'Website Management'], ['#/web/homepage', 'Homepage'], ['#/web/pages', 'Pages & Sections'], ['#/web/editor', 'Content Editor'], ['#/web/media', 'Images & Media'], ['#/web/settings', 'Website Settings'], ['#/web/seo', 'SEO Settings'], ['#/web/navfooter', 'Navigation & Footer'], ['h', 'Appointments'], ['#/bookings', 'Bookings'], ['#/availability', 'Availability'],
   ['h', 'Client Management'], ['#/clients', 'Client Directory & Profiles'], ['#/client-history', 'Client History'], ['#/contact', 'Contact Information'], ['#/projects', 'Projects'], ['#/project-details', 'Project Details'], ['h', 'Quotations'], ['#/qt', 'Create Quotation'], ['#/qth', 'Quotation History'], ['h', 'Payments & Receipts'], ['#/payments', 'Payments & Proofs'], ['#/advance-payments', 'Advance Payments'], ['#/inv', 'Generate Receipt'], ['#/invh', 'Receipt History'], ['h', 'Business'], ['#/reports', 'Finance & Reports'], ['#/set', 'Settings'], ['#/users', 'Users & Access']];
-const SEC = { dash: 'dash', clients: 'clients', 'client-history': 'client-history', contact: 'contact', projects: 'projects', 'project-details': 'project-details', qt: 'qt', qth: 'qth', payments: 'payments', 'advance-payments': 'advance-payments', inv: 'inv', invh: 'invh', reports: 'reports', set: 'set', users: 'users', web: 'web' };
+const SEC = { dash: 'dash', clients: 'clients', 'client-history': 'client-history', contact: 'contact', projects: 'projects', 'project-details': 'project-details', qt: 'qt', qth: 'qth', payments: 'payments', 'advance-payments': 'advance-payments', inv: 'inv', invh: 'invh', reports: 'reports', set: 'set', users: 'users', web: 'web', bookings: 'bookings', availability: 'availability' };
 function fillSelects() { const o = (v) => '<option value="">Manual entry</option>' + clients().map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join(''); const a = $('#q-link'), b = $('#i-cl'); if (a) { const v = a.value; a.innerHTML = o(); a.value = clients().some((c) => c.id === v) ? v : ''; } if (b) { const v = b.value; b.innerHTML = o(); b.value = clients().some((c) => c.id === v) ? v : ''; } }
 function go() { const [r, sub] = (location.hash.replace(/^#\/?/, '') || 'dash').split('/'); const key = SEC[r] ? r : 'dash';
   $$('main>section').forEach((s) => (s.hidden = s.id !== 'p-' + SEC[key])); $$('#sb a').forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#/' + key + (key === 'web' ? '/' + (sub || 'homepage') : ''))); $('#sb').classList.remove('open');
@@ -323,6 +324,7 @@ window.__mbuInitModules = () => { if (started) { go(); return; } started = true;
   mkSection('dash', 'Dashboard', ''); mkSection('web', '', ''); mkSection('reports', 'Finance & Reports', ''); mkSection('users', 'Users & Access', '');
   mkSection('contact', 'Contact Information', ''); mkSection('client-history', 'Client History', ''); mkSection('project-details', 'Project Details', '');
   mkSection('advance-payments', 'Advance Payments', '');
+  initAppointments({ mkSection, formDlg, ask, toast, RENDER });
   RENDER['advance-payments'] = crud({ route: 'advance-payments', title: 'Advance Payments', coll: 'advance_payments', intro: 'Track advances independently from regular payment records.', fields: () => [{ k:'clientId', l:'Client', t:'select', o:cliOpts().slice(1), req:1 }, { k:'projectId', l:'Project', t:'select', o:[['','— none —'],...store.list('projects').map(p=>[p.id,p.title])] }, { k:'date', l:'Payment date', t:'date', req:1 }, { k:'amount', l:'Amount (₹)', t:'number', req:1, pos:1 }, { k:'mode', l:'Mode', t:'select', o:['UPI','Bank Transfer','Cash','Card'] }, { k:'reference', l:'Reference' }, { k:'notes', l:'Notes', t:'textarea' }], cols: [['Date',r=>esc(r.date)],['Client',r=>esc(cname(r.clientId))],['Project',r=>esc(store.list('projects').find(p=>p.id===r.projectId)?.title||'—')],['Amount',r=>`<b>${inr(r.amount)}</b>`],['Mode',r=>esc(r.mode)],['Reference',r=>esc(r.reference||'—')]] });
   migrationPanel();
   RENDER.projects = crud({ route: 'projects', title: 'Projects', coll: 'projects', intro: 'Track every project and link it to a client.', fields: () => [{ k: 'title', l: 'Project title', req: 1 }, { k: 'clientId', l: 'Client', t: 'select', o: cliOpts() }, { k: 'status', l: 'Status', t: 'select', o: STATUS }, { k: 'type', l: 'Project type', t: 'select', o: ['Website', 'E-commerce', 'Web application', 'Business management system', 'UI/UX or branding', 'Redesign or maintenance', 'Other'] }, { k: 'start', l: 'Start date', t: 'date' }, { k: 'due', l: 'Due date', t: 'date' }, { k: 'value', l: 'Project value (₹)', t: 'number' }, { k: 'notes', l: 'Notes', t: 'textarea' }],

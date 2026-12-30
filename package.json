@@ -10,11 +10,12 @@
     "dev:website": "vite apps/website --port 5174",
     "dev:admin": "vite apps/admin --port 5173",
     "build:admin": "vite build apps/admin",
-    "website:build": "node scripts/build-website.mjs",
-    "test": "node --test \"tests/**/*.test.js\"",
+    "website:build": "node scripts/build-booking-core.mjs && node scripts/build-website.mjs",
+    "test": "node scripts/build-booking-core.mjs --check && node --test \"tests/**/*.test.js\"",
     "desktop:dev": "cross-env ELECTRON_START_URL=http://localhost:5173 electron .",
     "desktop:build": "npm run build:admin && electron-builder --win nsis",
-    "desktop:pack": "npm run build:admin && electron-builder --win --dir"
+    "desktop:pack": "npm run build:admin && electron-builder --win --dir",
+    "build:booking": "node scripts/build-booking-core.mjs"
   },
   "devDependencies": {
     "@supabase/supabase-js": "^2.45.0",
