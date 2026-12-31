@@ -25,6 +25,21 @@
     cancel: (ref, token) => http('/cancel', { method: 'POST', body: JSON.stringify({ ref, token }) }), reschedule: async (ref, token, start) => (await http('/reschedule', { method: 'POST', body: JSON.stringify({ ref, token, start }) })).booking,
   };
   const A = LIVE ? api : mock;
+
+  async function sendCallback(input) {
+    const endpoint = C.apiUrl.replace(/\/booking\/?$/, '/website-request');
+    let response;
+    try {
+      response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', ...(C.anonKey ? { apikey: C.anonKey } : {}) },
+        body: JSON.stringify(input)
+      });
+    } catch { throw { code: 'network' }; }
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw { code: 'server_error', message: result.error || 'Could not submit your callback request.' };
+    return result;
+  }
   // ---------- state + helpers
   const st = { step: 'pick', month: null, dates: [], date: null, slots: [], slot: null, form: {}, booking: null, token: null, resched: null, loading: false, err: '' };
   const fmt = (b) => B.formatSlot(b.start, b.end, TZ), today = () => B.localParts(new Date(), TZ).date, monthOf = (d) => d.slice(0, 7);
@@ -82,15 +97,47 @@
   }
   function manage(b) { st.booking = b; st.step = 'manage'; head('Manage your booking'); const x = fmt(b);
     body.innerHTML = b.status === 'cancelled' ? `<div class="bk-ok"><p>This booking has been cancelled.</p></div><div class="bk-f"><button class="bk-btn" type="button" data-act="again">Book another time</button></div>` : `<dl class="bk-sum">${row('Date', esc(x.date))}${row('Time', `${esc(x.time)} – ${esc(x.endTime)} ${esc(x.zone)}`)}${row('Reference', esc(b.ref))}${b.meetUrl ? row('Google Meet', `<a href="${esc(b.meetUrl)}" target="_blank" rel="noopener noreferrer">Open link</a>`) : ''}</dl><div class="bk-f"><button class="bk-btn ghost" type="button" data-act="resched">Reschedule</button><button class="bk-btn danger" type="button" data-act="cancel">Cancel booking</button></div>`; }
-  function paint() { ({ pick, details, review, done, manage: () => manage(st.booking) }[st.step] || pick)(); }
+  function choose() {
+    head('Book a call');
+    $('.bk-steps', dlg).innerHTML = '';
+    body.innerHTML = `<p class="bk-note">How would you prefer to connect with us?</p>
+      <div class="bk-f">
+        <button type="button" class="bk-btn" data-act="online">Arrange an online meeting</button>
+        <button type="button" class="bk-btn ghost" data-act="callback">Request a phone callback</button>
+      </div>`;
+  }
+  function callbackForm() {
+    head('Request a phone callback');
+    $('.bk-steps', dlg).innerHTML = '';
+    body.innerHTML = `${st.err ? `<p class="bk-err" role="alert">${esc(st.err)}</p>` : ''}
+      <form id="bk-callback-form" novalidate>
+        <div class="bk-field"><label for="bk-c-name">Full name</label><input id="bk-c-name" required maxlength="120" autocomplete="name" value="${esc(st.form.name || '')}"></div>
+        <div class="bk-field"><label for="bk-c-phone">Phone number</label><input id="bk-c-phone" type="tel" required maxlength="25" autocomplete="tel" value="${esc(st.form.phone || '')}"></div>
+        <div class="bk-field"><label for="bk-c-email">Email address <span class="bk-opt">(optional)</span></label><input id="bk-c-email" type="email" autocomplete="email" value="${esc(st.form.email || '')}"></div>
+        <div class="bk-field"><label for="bk-c-time">Preferred callback time <span class="bk-opt">(optional)</span></label><input id="bk-c-time" maxlength="100" placeholder="e.g. Weekdays after 4 PM" value="${esc(st.form.preferredTime || '')}"></div>
+        <div class="bk-field"><label for="bk-c-message">What would you like to discuss? <span class="bk-opt">(optional)</span></label><textarea id="bk-c-message" rows="3" maxlength="1000">${esc(st.form.message || '')}</textarea></div>
+        <div class="bk-hp" aria-hidden="true"><label>Website<input tabindex="-1" autocomplete="off" id="bk-c-website"></label></div>
+        <div class="bk-f"><button type="button" class="bk-btn ghost" data-act="backchoice">Back</button><button class="bk-btn" type="submit">Request callback</button></div>
+      </form>`;
+    $('#bk-c-name', dlg).focus();
+  }
+  function callbackDone() {
+    head('Callback requested');
+    body.innerHTML = `<div class="bk-ok"><span class="bk-tick" aria-hidden="true">√</span><p>Thank you. Your callback request has been received. We will contact you using the phone number you provided.</p></div><div class="bk-f"><button type="button" class="bk-btn" data-act="close">Close</button></div>`;
+  }
+  function paint() { ({ choice: choose, callback: callbackForm, callbackDone, pick, details, review, done, manage: () => manage(st.booking) }[st.step] || pick)(); }
   // ---------- interactions
-  async function open(opts = {}) { build(); Object.assign(st, { step: 'pick', date: null, slot: null, slots: [], form: st.form || {}, err: '', resched: null, loading: false }, opts); if (!dlg.open) dlg.showModal(); await loadMonth(monthOf(today())); }
+  async function open(opts = {}) { build(); Object.assign(st, { step: 'choice', date: null, slot: null, slots: [], form: st.form || {}, err: '', resched: null, loading: false }, opts); st.step = 'choice'; if (!dlg.open) dlg.showModal(); paint(); }
   document.addEventListener('click', (e) => { const t = e.target.closest('[data-book-call]'); if (t) { e.preventDefault(); open(); } });
   document.addEventListener('click', async (e) => {
     if (!dlg || !dlg.contains(e.target)) return; const t = e.target.closest('button'); if (!t) return;
     if (t.dataset.date) return pickDate(t.dataset.date); if (t.dataset.m) return loadMonth(nextMonth(st.month, +t.dataset.m));
     if (t.dataset.start) { st.slot = st.slots.find((s) => s.start === t.dataset.start); st.err = ''; return paint(); }
     const a = t.dataset.act; if (!a) return; st.err = '';
+    if (a === 'online') { st.step = 'pick'; return loadMonth(monthOf(today())); }
+    if (a === 'callback') { st.step = 'callback'; return paint(); }
+    if (a === 'backchoice') { st.step = 'choice'; return paint(); }
+    if (a === 'close') { dlg.close(); return; }
     if (a === 'next') { st.step = st.resched ? 'review' : 'details'; return paint(); } if (a === 'back') { st.step = 'pick'; return paint(); } if (a === 'details') { st.step = 'details'; return paint(); } if (a === 'pick') { st.step = 'pick'; return paint(); }
     if (a === 'again') { st.resched = null; st.step = 'pick'; return open({ form: st.form }); }
     if (a === 'resched') { st.resched = { ref: st.booking.ref }; st.step = 'pick'; st.date = null; st.slot = null; st.slots = []; return loadMonth(monthOf(today())); }
@@ -102,6 +149,31 @@
   });
   // inline confirm without alert() (blocked in some sandboxes): second click within 4s confirms
   let armed = 0; const confirm2 = () => { const now = Date.now(); if (now - armed < 4000) { armed = 0; return true; } armed = now; const b = $('[data-act=cancel]', dlg); if (b) { b.textContent = 'Click again to confirm'; setTimeout(() => { if (b.isConnected) b.textContent = 'Cancel booking'; }, 4000); } return false; };
+  document.addEventListener('submit', async (e) => {
+    if (e.target.id !== 'bk-callback-form') return;
+    e.preventDefault();
+    const name = $('#bk-c-name', dlg).value.trim();
+    const phone = $('#bk-c-phone', dlg).value.trim();
+    const email = $('#bk-c-email', dlg).value.trim();
+    if (name.length < 2) { st.err = 'Please enter your name.'; return paint(); }
+    if (phone.replace(/\D/g, '').length < 7) { st.err = 'Please enter a valid phone number.'; return paint(); }
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { st.err = 'Please enter a valid email address.'; return paint(); }
+    const button = $('button[type="submit"]', e.target);
+    button.disabled = true; button.textContent = 'Sending...';
+    try {
+      await sendCallback({
+        name, phone, email,
+        preferredTime: $('#bk-c-time', dlg).value.trim(),
+        message: $('#bk-c-message', dlg).value.trim(),
+        website: $('#bk-c-website', dlg).value
+      });
+      st.step = 'callbackDone'; st.err = ''; callbackDone();
+    } catch (error) {
+      st.err = errText(error);
+      callbackForm();
+    }
+  });
+
   document.addEventListener('submit', (e) => { if (e.target.id !== 'bk-form') return; e.preventDefault(); const v = B.validateBookingInput({ name: $('#bkf-name', dlg).value, email: $('#bkf-email', dlg).value, company: $('#bkf-company', dlg).value, notes: $('#bkf-notes', dlg).value, start: st.slot.start }), f = e.target;
     $$('.bk-fe', f).forEach((p) => (p.textContent = '')); $$('.bk-field', f).forEach((d) => d.classList.remove('bad'));
     if (!v.ok) { let first; for (const k of ['name', 'email', 'company', 'notes']) if (v.errors[k]) { const d = $(`[data-k=${k}]`, f); d.classList.add('bad'); $('.bk-fe', d).textContent = v.errors[k]; first = first || $('input,textarea', d); } if (first) { first.focus(); return; } }

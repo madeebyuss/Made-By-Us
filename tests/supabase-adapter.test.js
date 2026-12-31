@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createLoadQuery, mapRecord, removeMediaRecord, replaceWebsiteMediaSlots, saveQuotation, uploadAndPersistStorageObject } from '../apps/admin/src/supabase.js';
+import { createLoadQuery, listContactSubmissions, listWebsiteRequests, mapRecord, nextDocumentNumber, removeMediaRecord, replaceWebsiteMediaSlots, saveQuotation, updateWebsiteRequest, uploadAndPersistStorageObject } from '../apps/admin/src/supabase.js';
 
 test('load queries order only tables that define created_at', () => {
   const calls = [];
@@ -15,12 +15,64 @@ test('load queries order only tables that define created_at', () => {
   for (const table of ['website_content', 'website_sections', 'agency_settings', 'contact_information', 'website_media_slots']) {
     createLoadQuery(client, table);
   }
-  for (const table of ['profiles', 'clients', 'projects', 'payments', 'quotations', 'receipts', 'media', 'advance_payments', 'contact_submissions']) {
+  for (const table of ['profiles', 'clients', 'projects', 'payments', 'quotations', 'receipts', 'media', 'advance_payments', 'contact_submissions', 'website_requests']) {
     createLoadQuery(client, table);
   }
-  assert.deepEqual(calls.filter(call => call[0] === 'order').map(call => call[1]), [
-    'profiles', 'clients', 'projects', 'payments', 'quotations', 'receipts', 'media', 'advance_payments', 'contact_submissions',
+  createLoadQuery(client, 'testimonials');
+  assert.deepEqual([...new Set(calls.filter(call => call[0] === 'order').map(call => call[1]))], [
+    'profiles', 'clients', 'projects', 'payments', 'quotations', 'receipts', 'media', 'advance_payments', 'contact_submissions', 'website_requests',
+    'testimonials',
   ]);
+  assert.deepEqual(calls.filter(call => call[0] === 'order' && call[1] === 'testimonials').map(call => call[2]), ['display_order', 'id']);
+});
+
+test('inquiry loaders filter callbacks and order both inquiry tables newest first', async () => {
+  const calls = [];
+  const records = [{ id: 'callback-1', request_type: 'callback' }];
+  const client = {
+    from(table) {
+      return {
+        select(columns) { calls.push(['select', table, columns]); return this; },
+        eq(column, value) { calls.push(['eq', table, column, value]); return this; },
+        order(column, options) { calls.push(['order', table, column, options]); return Promise.resolve({ data: records, error: null }); },
+      };
+    },
+  };
+  assert.deepEqual(await listWebsiteRequests(client), records);
+  assert.deepEqual(await listContactSubmissions(client), records);
+  assert.deepEqual(calls, [
+    ['select', 'website_requests', '*'],
+    ['eq', 'website_requests', 'request_type', 'callback'],
+    ['order', 'website_requests', 'created_at', { ascending: false }],
+    ['select', 'contact_submissions', '*'],
+    ['order', 'contact_submissions', 'created_at', { ascending: false }],
+  ]);
+  await assert.rejects(listWebsiteRequests({
+    from: () => ({ select() { return this; }, eq() { return this; }, order: async () => ({ data: null, error: new Error('read denied') }) }),
+  }), /read denied/);
+});
+
+test('callback status updates write only the status and surface permission failures', async () => {
+  const calls = [];
+  const client = {
+    from(table) {
+      return {
+        update(value) { calls.push(['update', table, value]); return this; },
+        eq(column, value) { calls.push(['eq', table, column, value]); return this; },
+        select(columns) { calls.push(['select', table, columns]); return this; },
+        single: async () => ({ data: { id: 'callback-1' }, error: null }),
+      };
+    },
+  };
+  await updateWebsiteRequest('callback-1', 'in_progress', client);
+  assert.deepEqual(calls, [
+    ['update', 'website_requests', { status: 'in_progress' }],
+    ['eq', 'website_requests', 'id', 'callback-1'],
+    ['select', 'website_requests', 'id'],
+  ]);
+  await assert.rejects(updateWebsiteRequest('callback-1', 'completed', {
+    from: () => ({ update() { return this; }, eq() { return this; }, select() { return this; }, single: async () => ({ data: null, error: new Error('update denied') }) }),
+  }), /update denied/);
 });
 
 test('website slot replacement uses one RPC and reports failure', async () => {
@@ -29,6 +81,14 @@ test('website slot replacement uses one RPC and reports failure', async () => {
   await replaceWebsiteMediaSlots(client, [{ id: 'hero', media_id: 'media-id', alt: 'Hero' }]);
   assert.deepEqual(calls, [['replace_website_media_slots', { p_slots: [{ id: 'hero', media_id: 'media-id', alt: 'Hero' }] }]]);
   await assert.rejects(replaceWebsiteMediaSlots({ rpc: async () => ({ error: new Error('RPC failed') }) }, []), /RPC failed/);
+});
+
+test('document number reservation uses the supplied client and surfaces RPC errors', async () => {
+  const calls = [];
+  const client = { rpc: async (...args) => { calls.push(args); return { data: 'MBU-QT-2027-001', error: null }; } };
+  assert.equal(await nextDocumentNumber('QT', client), 'MBU-QT-2027-001');
+  assert.deepEqual(calls, [['next_document_number', { p_kind: 'QT' }]]);
+  await assert.rejects(nextDocumentNumber('INV', { rpc: async () => ({ data: null, error: new Error('reservation failed') }) }), /reservation failed/);
 });
 
 test('quotation replacement uses one RPC with mapped parent and item fields', async () => {
@@ -112,6 +172,19 @@ test('record mapping preserves zero values and maps empty fields to null', () =>
   assert.deepEqual(mapRecord({ total: 0, cDate: '' }, { total: 'total_cost', cDate: 'contacted_on' }), {
     total_cost: 0,
     contacted_on: null,
+  });
+});
+
+test('testimonials map optional fields, publication and order without dropping zero values', () => {
+  assert.deepEqual(mapRecord({
+    name: 'Customer', designation: '', text: 'Approved feedback.', rating: null,
+    photo: '', visible: false, order: 0,
+  }, {
+    name: 'customer_name', designation: 'designation_company', text: 'testimonial_text',
+    rating: 'rating', photo: 'profile_image_url', visible: 'is_published', order: 'display_order',
+  }), {
+    customer_name: 'Customer', designation_company: null, testimonial_text: 'Approved feedback.',
+    rating: null, profile_image_url: null, is_published: false, display_order: 0,
   });
 });
 

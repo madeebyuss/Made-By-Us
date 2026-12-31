@@ -14,6 +14,15 @@ test('website booking preview completes locally without contacting the backend',
     url: 'https://website.test/',
   });
   const { window } = dom;
+  const fixedNow = Date.parse('2026-03-02T04:00:00Z');
+  const RealDate = window.Date;
+  class FixedDate extends RealDate {
+    constructor(...args) {
+      super(...(args.length ? args : [fixedNow]));
+    }
+    static now() { return fixedNow; }
+  }
+  window.Date = FixedDate;
   Object.defineProperty(window, 'crypto', { value: webcrypto });
   window.HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', ''); };
   window.HTMLDialogElement.prototype.close = function () { this.removeAttribute('open'); };
@@ -29,6 +38,8 @@ test('website booking preview completes locally without contacting the backend',
   const $ = (selector) => window.document.querySelector(selector);
   const tick = (ms = 80) => new Promise((resolve) => setTimeout(resolve, ms));
   $('button[data-book-call]').click();
+  await tick();
+  $('[data-act="online"]').click();
   await tick();
   const day = $('.bk-day:not(:disabled)');
   assert.ok(day, 'the preview calendar should have an available date');

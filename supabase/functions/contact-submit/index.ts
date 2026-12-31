@@ -20,6 +20,7 @@ Deno.serve(async (request) => {
 
   const name = clean(body.name, 120);
   const email = clean(body.email, 254);
+  const phone = clean(body.phone, 30);
   const company = clean(body.company, 160);
   const projectType = clean(body.projectType, 120);
   const message = clean(body.message, 5000);
@@ -27,6 +28,7 @@ Deno.serve(async (request) => {
   const errors: Record<string, string> = {};
   if (name.length < 2) errors.name = 'Please enter your name.';
   if (!emailPattern.test(email)) errors.email = 'Please enter a valid email address.';
+  if (phone.replace(/\D/g, '').length < 7 || phone.replace(/\D/g, '').length > 15) errors.phone = 'Please enter a valid phone number.';
   if (!projectType) errors.projectType = 'Please choose a project type.';
   if (message.length < 10) errors.message = 'Please describe your project in at least 10 characters.';
   if (Object.keys(errors).length) return json({ error: 'Please correct the form.', errors }, 400);
@@ -45,7 +47,7 @@ Deno.serve(async (request) => {
   if (!rate.ok) return json({ error: 'Submission service is temporarily unavailable.' }, 503);
   if ((await rate.json()).length >= 5) return json({ error: 'Too many submissions. Please try again later.' }, 429);
 
-  const submission = { name, email, company, project_type: projectType, message, ip_hash: ipHash, source: 'website', email_status: 'pending' };
+  const submission = { name, email, phone, company, project_type: projectType, message, ip_hash: ipHash, source: 'website', email_status: 'pending' };
   const inserted = await fetch(`${supabaseUrl}/rest/v1/contact_submissions`, {
     method: 'POST',
     headers: { ...headers, Prefer: 'return=representation' },
@@ -66,7 +68,7 @@ Deno.serve(async (request) => {
         to: [to],
         reply_to: email,
         subject: `New project inquiry from ${name}`,
-        text: `Name: ${name}\nEmail: ${email}\nCompany: ${company || '-'}\nProject type: ${projectType}\n\n${message}`,
+        text: `Name: ${name}\nEmail: ${email}\nPhone: ${phone}\nCompany: ${company || '-'}\nProject type: ${projectType}\n\n${message}`,
       }),
     });
     emailStatus = emailResponse.ok ? 'sent' : 'failed';

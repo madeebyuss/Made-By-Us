@@ -2,14 +2,19 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co ws://localhost:* http://localhost:*; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow"><title>Made By Us — Admin</title>
-<link rel="icon" href="/favicon.svg"></head><body>
+<link rel="icon" href="/favicon.svg"><style>
+.pw-wrap{display:flex;align-items:center;position:relative}
+.pw-wrap input{width:100%;padding-right:48px}
+.pw-eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:transparent;cursor:pointer;font-size:18px;padding:6px;color:var(--mut)}
+</style>
+</head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mb" viewBox="4 0 88 72"><clipPath id="mc"><rect x="4" y="0" width="88" height="72"/></clipPath><g clip-path="url(#mc)" fill="none" stroke="currentColor" stroke-width="8"><path d="M8 80V-4L29 38 50-4V80"/><path d="M50 4H64a15 15 0 010 30H50M50 34H68a17 17 0 010 34H50"/></g></symbol></svg>
 <div id="gate"><form class="gc" id="gf" novalidate><div class="lg"><svg width="34" height="28"><use href="#mb"/></svg><b>Made By Us</b><span>Admin</span></div>
 <h1 id="gt">Sign in</h1><p style="color:var(--mut)" id="gd"></p>
 <label id="gel" hidden>Email<input type="email" id="ge" autocomplete="email"></label>
-<label>Password<input type="password" id="gp" autocomplete="current-password"></label>
-<label id="gcl" hidden>Confirm password<input type="password" id="gp2" autocomplete="new-password"></label>
-<p class="msg e" id="gm" role="alert"></p><button class="b" type="submit" id="gb">Continue</button></form></div>
+<label><span id="gpl">Password</span><div class="pw-wrap"><input type="password" id="gp" autocomplete="current-password"><button type="button" class="pw-eye" data-eye="gp" aria-label="Show password">👁</button></div></label>
+<label id="gcl" hidden>Confirm password<div class="pw-wrap"><input type="password" id="gp2" autocomplete="new-password"><button type="button" class="pw-eye" data-eye="gp2" aria-label="Show confirm password">👁</button></div></label>
+<p class="msg e" id="gm" role="alert"></p><button class="b" type="submit" id="gb">Continue</button><button type="button" class="b o s" id="gforgot" style="width:100%;margin-top:10px">Forgot password?</button></form></div>
 
 
 <div id="app" hidden><aside id="sb" aria-label="Main navigation"></aside><div id="mn"><button class="b o s" id="mt" aria-label="Open menu">☰ Menu</button><main>

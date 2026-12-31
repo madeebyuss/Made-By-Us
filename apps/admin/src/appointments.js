@@ -1,5 +1,5 @@
 // Admin: Appointments (bookings list, reschedule/cancel, availability, blocked dates).
-// Two data modes:  LOCAL PREVIEW (default): sample data kept in this browser, clearly labelled, nothing real is created.
+// Two data modes:  LOCAL PREVIEW (default): data stays in this browser; no bookings are created automatically.
 //                  LIVE: set window.MBU_BOOKING_ADMIN = { apiUrl, getToken: async () => accessToken } to use the secure booking function. Authorization is enforced by the server.
 import { store } from './store.js';
 import { DEFAULT_SETTINGS, DEFAULT_HOURS, generateSlots, localParts, formatSlot, hm } from '../../../shared/booking-core.js';
@@ -29,10 +29,8 @@ async function http(path, opts = {}) {
   const r = await fetch(c.apiUrl.replace(/\/$/, '') + path, { ...opts, headers: { ...headers, ...opts.headers } }), j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error?.message || 'Request failed'); return j;
 }
 // ----- data layer (local preview vs live API)
-const seed = () => { const d = new Date(), day = (n) => { const x = new Date(d); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }, mk = (ref, name, email, company, n, time, status) => { const start = new Date(`${day(n)}T${time}:00+05:30`); return { id: 'seed-' + ref, ref, name, email, company, notes: 'Sample booking for preview.', startAt: start.toISOString(), endAt: new Date(+start + 1800000).toISOString(), status, timezone: 'Asia/Kolkata', meetUrl: null, mock: true }; };
-  return [mk('SAMPLE01', 'Sample Person A', 'sample.a@example.com', 'Sample Co', 2, '11:00', 'confirmed'), mk('SAMPLE02', 'Sample Person B', 'sample.b@example.com', '', 3, '15:30', 'pending'), mk('SAMPLE03', 'Sample Person C', 'sample.c@example.com', 'Example Ltd', 1, '10:00', 'cancelled')]; };
 const local = {
-  async list() { let l = store.get('bk_bookings', null); if (!l) { l = seed(); store.set('bk_bookings', l); } return l; },
+  async list() { return store.get('bk_bookings', []); },
   async config() { return { settings: store.get('bk_settings', DEFAULT_SETTINGS), hours: store.get('bk_hours', DEFAULT_HOURS), exceptions: store.get('bk_exceptions', []) }; },
   async saveConfig(c) { store.set('bk_settings', c.settings); store.set('bk_hours', c.hours); store.set('bk_exceptions', c.exceptions); },
   async cancel(id) { const l = await this.list(); l.find((b) => b.id === id).status = 'cancelled'; store.set('bk_bookings', l); },
@@ -49,11 +47,11 @@ const D = () => (live() ? remote : local);
 export function initAppointments(h) {
   configureLiveBooking();
   const { mkSection, formDlg, ask, toast, RENDER } = h;
-  const banner = () => (live() ? '<div class="note">Live mode: bookings and availability come from the secure booking service.</div>' : '<div class="note"><b>Local preview data.</b> These bookings and settings live only in this browser and are sample data. Configure <code>VITE_BOOKING_API_URL</code> in an authenticated remote admin build to connect the live service (see docs/BOOKING_SETUP.md).</div>');
+  const banner = () => (live() ? '<div class="note">Live mode: bookings and availability come from the secure booking service.</div>' : '<div class="note"><b>Local preview mode.</b> Bookings and settings stay in this browser; no sample bookings are inserted. Configure <code>VITE_BOOKING_API_URL</code> in an authenticated remote admin build to connect the live service (see docs/BOOKING_SETUP.md).</div>');
   const badge = (s) => `<span class="tg ${s === 'confirmed' ? 'a' : s === 'pending' ? 'f' : 'x'}">${esc(s[0].toUpperCase() + s.slice(1))}</span>`;
   const when = (b) => { const f = formatSlot(b.startAt, b.endAt, b.timezone || 'Asia/Kolkata'); return `<b>${esc(f.shortDate)}</b><br><small style="color:var(--mut)">${esc(f.time)} – ${esc(f.endTime)} ${esc(f.zone)}</small>`; };
   // ---- bookings
-  mkSection('bookings', 'Bookings', `<p class="mut">Calls booked through “Book a Call”.</p><div id="bk-banner"></div><div class="cards" id="bk-sum"></div><div class="bar"><input type="search" id="bk-q" placeholder="Search name, email, company, reference…" aria-label="Search bookings"><select id="bk-st" aria-label="Filter by status"><option value="">All statuses</option><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="cancelled">Cancelled</option></select></div><div class="tw"><table id="bk-t"></table></div>`);
+  mkSection('bookings', 'Meeting Requests', `<p class="mut">Calls booked through “Book a Call”.</p><div id="bk-banner"></div><div class="cards" id="bk-sum"></div><div class="bar"><input type="search" id="bk-q" placeholder="Search name, email, company, reference…" aria-label="Search meeting requests"><select id="bk-st" aria-label="Filter by status"><option value="">All statuses</option><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="cancelled">Cancelled</option></select><select id="bk-sort" aria-label="Sort meeting requests by date"><option value="asc">Soonest first</option><option value="desc">Latest first</option></select></div><div class="tw"><table id="bk-t"></table></div>`);
   let cache = [], bkReq = 0, avReq = 0;
   const renderBookings = async () => {
     const req = ++bkReq;
@@ -63,12 +61,12 @@ export function initAppointments(h) {
     let err = '';
     try { cache = await D().list(); } catch (e) { cache = []; err = e.message; }
     if (req !== bkReq) return;
-    const q = $('#bk-q').value.toLowerCase(), st = $('#bk-st').value, n = (s) => cache.filter((b) => b.status === s).length;
+    const q = $('#bk-q').value.toLowerCase(), st = $('#bk-st').value, direction = $('#bk-sort').value === 'desc' ? -1 : 1, n = (s) => cache.filter((b) => b.status === s).length;
     $('#bk-sum').innerHTML = [['Pending', n('pending')], ['Confirmed', n('confirmed')], ['Cancelled', n('cancelled')], ['Total', cache.length]].map((x) => `<div class="cd"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('');
-    const rows = cache.filter((b) => (!st || b.status === st) && (!q || [b.name, b.email, b.company, b.ref].join(' ').toLowerCase().includes(q))).sort((a, b) => a.startAt.localeCompare(b.startAt));
+    const rows = cache.filter((b) => (!st || b.status === st) && (!q || [b.name, b.email, b.company, b.ref].join(' ').toLowerCase().includes(q))).sort((a, b) => direction * a.startAt.localeCompare(b.startAt));
     $('#bk-t').innerHTML = `<thead><tr><th>Ref</th><th>Visitor</th><th>When</th><th>Status</th><th>Meet</th><th></th></tr></thead><tbody>${rows.length ? rows.map((b) => `<tr><td>${esc(b.ref)}${b.mock ? ' <span class="tg">Sample</span>' : ''}</td><td><b>${esc(b.name)}</b><br><small style="color:var(--mut)">${esc(b.email)}${b.company ? ' · ' + esc(b.company) : ''}</small></td><td>${when(b)}</td><td>${badge(b.status)}</td><td>${b.meetUrl ? `<a href="${esc(b.meetUrl)}" target="_blank" rel="noopener noreferrer">Open</a>` : '—'}</td><td style="white-space:nowrap"><button class="b o s" data-bv="${b.id}">View</button> ${b.status !== 'cancelled' ? `<button class="b o s" data-br="${b.id}">Reschedule</button> <button class="b o s" data-bc="${b.id}">Cancel</button>` : ''}</td></tr>`).join('') : `<tr><td colspan="6" class="em">${err ? esc(err) : 'No bookings yet. They will appear here when visitors book a call.'}</td></tr>`}</tbody>`;
   };
-  RENDER.bookings = renderBookings; $('#bk-q').addEventListener('input', renderBookings); $('#bk-st').addEventListener('change', renderBookings);
+  RENDER.bookings = renderBookings; $('#bk-q').addEventListener('input', renderBookings); $('#bk-st').addEventListener('change', renderBookings); $('#bk-sort').addEventListener('change', renderBookings);
   $('#bk-t').addEventListener('click', (e) => {
     const t = e.target, id = t.dataset.bv || t.dataset.br || t.dataset.bc; if (!id) return; const b = cache.find((x) => x.id === id);
     if (t.dataset.bv) { const f = formatSlot(b.startAt, b.endAt, b.timezone || 'Asia/Kolkata'); $('#gvt').textContent = 'Booking ' + b.ref; $('#gvb').innerHTML = `<dl><p><b>Status:</b> ${esc(b.status)}</p><p><b>When:</b> ${esc(f.date)}, ${esc(f.time)} – ${esc(f.endTime)} ${esc(f.zone)}</p><p><b>Visitor:</b> ${esc(b.name)} (${esc(b.email)})</p>${b.company ? `<p><b>Company:</b> ${esc(b.company)}</p>` : ''}${b.notes ? `<p><b>Requirements:</b> ${esc(b.notes)}</p>` : ''}<p><b>Google Meet:</b> ${b.meetUrl ? `<a href="${esc(b.meetUrl)}" target="_blank" rel="noopener noreferrer">${esc(b.meetUrl)}</a>` : 'not generated (live mode only)'}</p></dl>`; $('#gvw').showModal(); }
@@ -76,9 +74,27 @@ export function initAppointments(h) {
     if (t.dataset.br) reschedule(b);
   });
   async function reschedule(b) {
-    const c = await D().config(), tz = c.settings.timezone || 'Asia/Kolkata', cur = localParts(new Date(b.startAt), tz);
+    let c;
+    try { c = await D().config(); } catch (error) { toast(error.message, false); return; }
+    const tz = c.settings.timezone || 'Asia/Kolkata', cur = localParts(new Date(b.startAt), tz);
     formDlg('Reschedule ' + b.ref, [{ k: 'date', l: 'New date', t: 'date', req: 1 }, { k: 'time', l: 'Available time', t: 'select', o: [['', 'Select a date to load times']] }], { date: cur.date }, () => {});
-    const sel = $('#g-time'), dt = $('#g-date'), load = async () => { const s = dt.value ? await D().slots(dt.value, b.id) : []; sel.innerHTML = s.length ? s.map((x) => `<option value="${x.start}">${esc(formatSlot(x.start, x.end, tz).time)}</option>`).join('') : '<option value="">No times available that day</option>'; };
+    const sel = $('#g-time'), dt = $('#g-date'); let loadReq = 0;
+    const load = async () => {
+      const req = ++loadReq;
+      sel.disabled = true;
+      try {
+        const s = dt.value ? await D().slots(dt.value, b.id) : [];
+        if (req !== loadReq) return;
+        sel.innerHTML = s.length ? s.map((x) => `<option value="${x.start}">${esc(formatSlot(x.start, x.end, tz).time)}</option>`).join('') : '<option value="">No times available that day</option>';
+        $('#gdm').textContent = '';
+      } catch (error) {
+        if (req !== loadReq) return;
+        sel.innerHTML = '<option value="">Could not load available times</option>';
+        $('#gdm').textContent = error.message;
+      } finally {
+        if (req === loadReq) sel.disabled = false;
+      }
+    };
     dt.addEventListener('change', load); load();
     $('#gdf').onsubmit = async (e) => { e.preventDefault(); if (!sel.value) { $('#gdm').textContent = 'Choose a date with an available time.'; return; } try { await D().reschedule(b.id, sel.value); $('#gdlg').close(); toast('Booking rescheduled.'); } catch (er) { $('#gdm').textContent = er.message; return; } renderBookings(); };
   }

@@ -9,7 +9,8 @@
 <meta property="og:title" content="Made By Us — Web design and development studio">
 <meta property="og:description" content="Made By Us helps businesses build meaningful digital experiences through website development, business systems, automation and creative digital solutions.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=optional" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=optional" rel="stylesheet"></noscript>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307161D'/%3E%3Cpath d='M14 48V16l12 21 12-21v32M38 16h5a8 8 0 010 16h-5m0 0h7a8 8 0 010 16h-7' fill='none' stroke='%2385CED1' stroke-width='5' stroke-linejoin='miter'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -193,9 +194,9 @@ nav .lg svg{color:var(--teal-cta)}
   backdrop-filter:blur(18px) saturate(140%);
   transition:transform .28s cubic-bezier(.2,.8,.1,1),box-shadow .28s ease,border-color .28s ease;
 }
-.btn::before{content:"";position:absolute;left:var(--x,50%);top:var(--y,100%);width:0;aspect-ratio:1;border-radius:50%;background:rgba(133,206,209,.38);transform:translate(-50%,-50%);transition:width .5s cubic-bezier(.2,.8,.1,1)}
+.btn::before{content:"";position:absolute;left:var(--x,50%);top:var(--y,100%);width:260%;aspect-ratio:1;border-radius:50%;background:rgba(133,206,209,.38);transform:translate(-50%,-50%) scale(0);transition:transform .5s cubic-bezier(.2,.8,.1,1)}
 .btn:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.98);box-shadow:var(--glass-inset),0 18px 36px -8px rgba(45,126,132,.26)}
-.btn:hover::before{width:260%}
+.btn:hover::before{transform:translate(-50%,-50%) scale(1)}
 .btn:active{transform:scale(.96)}
 .btn>*{position:relative;z-index:1}
 .btn.k,.fc .btn,.nav-book{
@@ -292,7 +293,7 @@ nav .nav-action{padding:.64rem 1.08rem;font-size:.88rem}
 .cols>div:nth-child(2){animation-direction:reverse;animation-duration:54s;margin-top:-6rem}
 .cols>div:nth-child(3){animation-duration:60s;margin-top:-2rem}
 @keyframes cu{to{transform:translateY(-50%)}}
-.bw{border-radius:1rem;overflow:hidden;background:linear-gradient(145deg,rgba(255,255,255,.72),rgba(226,246,247,.48));-webkit-backdrop-filter:blur(18px) saturate(135%);backdrop-filter:blur(18px) saturate(135%);border:1.5px solid rgba(255,255,255,.92);box-shadow:var(--glass-inset),0 24px 52px -18px rgba(45,126,132,.24);color:var(--teal-ink)}
+.bw{border-radius:1rem;overflow:hidden;background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(226,246,247,.58));border:1.5px solid rgba(255,255,255,.92);box-shadow:var(--glass-inset),0 24px 52px -18px rgba(45,126,132,.24);color:var(--teal-ink)}
 .bb{display:flex;align-items:center;gap:.3rem;padding:.55rem .7rem;background:rgba(226,246,247,.66);font:500 .68rem 'Bricolage Grotesque',sans-serif;color:var(--teal-body)}
 .bb i{width:.48rem;height:.48rem;border-radius:50%;background:rgba(88,193,198,.85)}.bb span{margin:0 auto;background:rgba(255,255,255,.86);border-radius:999px;padding:.15rem .9rem;color:var(--teal-ink)}
 .bc{position:relative;aspect-ratio:4/5;padding:8%;display:grid;grid-template-columns:1fr;gap:6%;align-content:center}
@@ -304,7 +305,7 @@ nav .nav-action{padding:.64rem 1.08rem;font-size:.88rem}
 /* Protected Hero Circular Badge Animation & Positioning */
 .bd{right:-1%;top:0;width:120px;height:120px;color:var(--but);animation:spin 18s linear infinite}
 @keyframes spin{to{rotate:360deg}}
-.bd{animation:none}
+
 .rt{animation:sp 16s linear infinite;transform-origin:60px 60px;will-change:transform;backface-visibility:hidden}@keyframes sp{to{transform:rotate(360deg)}}
 .bd text{font:500 11.5px 'Bricolage Grotesque',sans-serif;fill:currentColor;letter-spacing:.14em;text-rendering:geometricPrecision}
 .hb{position:absolute;left:clamp(1.2rem,4vw,3.5rem);bottom:2.2rem;top:auto;right:auto;margin:0;width:104px;height:104px;z-index:3}
@@ -328,7 +329,7 @@ nav .nav-action{padding:.64rem 1.08rem;font-size:.88rem}
   .gp{padding:1.3rem}
 }
 @media(max-width:768px){
-  nav,#mm,.gp,.pj,.pp,.dn,.p3l li,.trs li,.faq-item,.fc,.te,.tq,.studio-frame,.chip,.sub,.btn,.bw,.bub{
+  nav,#mm,.gp,.pj,.pp,.dn,.p3l li,.trs li,.faq-item,.fc,.te,.tq,.studio-frame,.chip,.sub,.btn,.bub{
     -webkit-backdrop-filter:blur(12px) saturate(135%);
     backdrop-filter:blur(12px) saturate(135%);
   }
@@ -691,7 +692,7 @@ nav .nav-action{padding:.64rem 1.08rem;font-size:.88rem}
 .pt{display:block}
 .tl{position:relative;display:grid;grid-template-columns:repeat(6,1fr);margin-bottom:1.6rem}
 .pgl{position:absolute;top:1.55rem;left:calc(100%/12);right:calc(100%/12);height:2px;background:rgba(57,127,131,.16)}
-.pgl b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--aqua-vivid),var(--teal-cta));transition:width .6s cubic-bezier(.2,.8,.1,1)}
+.pgl b{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,var(--aqua-vivid),var(--teal-cta));transition:transform .6s cubic-bezier(.2,.8,.1,1)}
 .tl button{position:relative;z-index:1;background:none;border:0;color:var(--teal-ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.7rem;padding:0 .3rem;font:500 .88rem/1.25 'Bricolage Grotesque',sans-serif;text-align:center}
 .dn{
   width:3.1rem;
@@ -901,7 +902,7 @@ nav .nav-action{padding:.64rem 1.08rem;font-size:.88rem}
 .cg{display:grid;grid-template-columns:.9fr 1.1fr;gap:3rem;position:relative;z-index:1;align-items:start}
 .cg .big{margin-top:1rem;color:var(--teal-body);max-width:38ch}
 .cg ul{list-style:none;padding:0;display:grid;gap:.65rem;margin-top:1.4rem;color:var(--teal-body);font-size:1.02rem}
-.cg li::before{content:"✦";margin-right:.6rem;color:var(--aqua-vivid)}
+.cg li::before{content:"?";margin-right:.6rem;color:var(--aqua-vivid)}
 .fc{
   background:linear-gradient(135deg,rgba(255,255,255,.66) 0%,rgba(226,246,247,.46) 100%);
   color:var(--teal-ink);
@@ -957,7 +958,7 @@ footer{
   overflow:hidden;
 }
 .fg{display:grid;grid-template-columns:1.3fr .8fr 1.5fr 1fr;gap:2rem}
-.fg h4{margin-bottom:.8rem;color:var(--teal-ink)}
+.fg h3,.fg h4{margin-bottom:.8rem;color:var(--teal-ink)}
 .fg a,.fg p{display:block;color:var(--teal-body);padding:.16rem 0;text-decoration:none;font-size:.98rem}
 .fg a{transition:color .2s,transform .3s}.fg a:hover{color:var(--teal-ink);transform:translateX(4px)}
 .fs{columns:2;column-gap:1.4rem}.fs a{break-inside:avoid}
@@ -965,12 +966,14 @@ footer{
 @media(max-width:860px){.fg{grid-template-columns:1fr 1fr}.fs{columns:1}}
 @media(max-width:560px){.fg{grid-template-columns:1fr}}
 
+
 @media(prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   .glass-sweep::after{display:none!important}
 }
 </style>
-<link rel="stylesheet" href="booking.css">
+<link rel="stylesheet" href="booking.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="booking.css"></noscript>
 </head>
 <body>
 <div class="aqua-splashes" aria-hidden="true">
@@ -1091,7 +1094,7 @@ footer{
       <p class="big rv" data-cms="studio.text">Made By Us helps businesses build meaningful digital experiences through website development, business systems, automation and creative digital solutions. We focus on understanding business needs and delivering practical, reliable technology.</p>
       <figure class="studio-frame glass-sweep rv">
         <div class="studio-browser">
-          <img class="studio-demo-shot" src="assets/studio-visual.jpg" alt="Made By Us creative studio translucent glass objects and flowing aqua forms" loading="lazy" decoding="async">
+          <img class="studio-demo-shot" src="assets/studio-visual-600.webp" width="600" height="375" alt="Made By Us creative studio translucent glass objects and flowing aqua forms" loading="lazy" decoding="async">
         </div>
         <img class="studio-photo" data-media-slot="studio" alt="">
       </figure>
@@ -1251,17 +1254,18 @@ footer{
     </div>
     <div class="fc rv">
       <svg class="bd" viewBox="0 0 120 120" aria-hidden="true"></svg>
-      <form id="fm" novalidate data-contact-endpoint="">
+      <form id="fm" novalidate data-contact-endpoint="https://pqdwgwstxacgqjxzaknw.supabase.co/functions/v1/contact-submit">
         <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Website<input id="website" tabindex="-1" autocomplete="off"></label></div>
         <div class="f"><input id="n" placeholder=" " autocomplete="name" aria-describedby="er-n"><label for="n">Name</label><p class="er" id="er-n" role="alert"></p></div>
         <div class="f"><input id="e" type="email" placeholder=" " autocomplete="email" aria-describedby="er-e"><label for="e">Email</label><p class="er" id="er-e" role="alert"></p></div>
+        <div class="f"><input id="p" type="tel" placeholder=" " autocomplete="tel" inputmode="tel" aria-describedby="er-p"><label for="p">Phone Number</label><p class="er" id="er-p" role="alert"></p></div>
         <div class="f"><input id="c" placeholder=" " autocomplete="organization"><label for="c">Business / Company Name (optional)</label></div>
         <div class="f"><select id="t" aria-describedby="er-t"><option value="" selected disabled hidden></option><option>Website</option><option>E-commerce store</option><option>Custom web application</option><option>Business management system (ERP, school, restaurant or hotel)</option><option>Brand identity</option><option>Redesign or maintenance</option><option>Other</option></select><label for="t">Type of Project</label><p class="er" id="er-t" role="alert"></p></div>
         <div class="f"><textarea id="m" rows="4" placeholder=" " aria-describedby="er-m"></textarea><label for="m">Project Description</label><p class="er" id="er-m" role="alert"></p></div>
         <div>
           <button class="btn ui" type="submit"><span>Start a Project</span></button>
           <p id="ok" role="status" hidden></p>
-          <p class="nt"><strong>Preview mode:</strong> This inquiry form is not connected to a live submission endpoint yet. Please use <strong>Book a Call</strong> to schedule a consultation directly, or contact us once our receiving details are published.</p>
+          <p class="nt" hidden><strong>Preview mode:</strong> This inquiry form is not connected to a live submission endpoint yet. Please use <strong>Book a Call</strong> to schedule a consultation directly, or contact us once our receiving details are published.</p>
         </div>
       </form>
     </div>
@@ -1273,9 +1277,9 @@ footer{
   <div class="w">
     <div class="fg">
       <div><svg width="52" height="43"><use href="#mb"/></svg><p style="max-width:32ch;margin-top:1rem" data-cms="footer.about">An independent web design and development studio. We turn business ideas into meaningful digital experiences.</p></div>
-      <div><h4 class="ui">Navigate</h4><a href="#work">Work</a><a href="#services">Services</a><a href="#studio">Studio</a><a href="#process">Process</a><a href="#testimonials">Testimonials</a><a href="#faq">FAQ</a><a href="#contact">Start a Project</a></div>
-      <div><h4 class="ui">Services</h4><div class="fs" id="fs"></div></div>
-      <div><h4 class="ui">Contact</h4><p data-cms="contact.email" data-prefix="Email: ">Email: to be added</p><p data-cms="contact.phone" data-prefix="Phone: ">Phone: to be added</p><p data-cms="social.links" data-prefix="Social media: ">Social media: to be added</p><a href="#contact" data-book-call>Book a Call</a></div>
+      <div><h3 class="ui">Navigate</h3><a href="#work">Work</a><a href="#services">Services</a><a href="#studio">Studio</a><a href="#process">Process</a><a href="#testimonials">Testimonials</a><a href="#faq">FAQ</a><a href="#contact">Start a Project</a></div>
+      <div><h3 class="ui">Services</h3><div class="fs" id="fs"></div></div>
+      <div><h3 class="ui">Contact</h3><p data-cms="contact.email" data-prefix="Email: ">Email: to be added</p><p data-cms="contact.phone" data-prefix="Phone: ">Phone: to be added</p><p data-cms="social.links" data-prefix="Social media: ">Social media: to be added</p><a href="#contact" data-book-call>Book a Call</a></div>
     </div>
     <div class="cp2-row">
       <p>© 2026 Made By Us. All rights reserved.</p>
@@ -1285,7 +1289,7 @@ footer{
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/motion@11.18.2/dist/motion.js"></script>
-<script src="booking-config.js"></script><script src="booking-core.browser.js"></script><script src="booking.js"></script>
+<script defer src="booking-config.js"></script><script defer src="booking-core.browser.js"></script><script defer src="booking.js"></script>
 <script>
 const rm=matchMedia('(prefers-reduced-motion: reduce)').matches,M=window.Motion,ok=!rm&&M,$=(q,c=document)=>[...c.querySelectorAll(q)];
 const mock=(bg,fg,ac,t,shape)=>`<div class="bw"><div class="bb"><i></i><i></i><i></i><span>${t}</span></div><div class="bc" style="background:${bg};color:${fg}"><div class="mn"><b style="background:${ac}"></b><s></s><s></s><s></s></div><div class="mh"><u style="width:92%"></u><u style="width:64%"></u><p></p><p style="width:60%"></p><em style="background:${ac}"></em></div><div class="mi">${shape}</div></div></div>`;
@@ -1300,14 +1304,14 @@ const SH={
 };
 // name, category, card bg, card fg, mock bg, mock fg, mock accent, shape, phone, position, live demo URL, screenshot asset
 const P=[
-  ['Real Estate','Real Estate Website','#DDF2F2','#11393E','#FFFFFF','#397F83','#85CED1','house',0,'right:8%;top:8%;rotate:-3deg','https://real-estate-594bib.freebuff.site/','real-estate.jpg'],
-  ['Gym Website','Gym Website','#85CED1','#11393E','#FFFFFF','#397F83','#85CED1','ring',1,'left:6%;top:10%;rotate:2deg','https://gym-aock7s.freebuff.site/','gym.jpg'],
-  ['E-Commerce Website','E-Commerce Website','#FFFFFF','#11393E','#DDF2F2','#397F83','#85CED1','tag',1,'left:10%;top:6%;rotate:-2deg','https://ecommerce-nk2ox8.freebuff.site/','ecommerce.jpg'],
-  ['CarePoint','Clinic Website','#DDF2F2','#11393E','#FFFFFF','#397F83','#85CED1','plus',1,'left:6%;top:8%;rotate:3deg','https://carepoint.freebuff.site/','carepoint.jpg'],
-  ['EduNest','School Website','#FFFFFF','#11393E','#DDF2F2','#397F83','#85CED1','arch',0,'right:5%;top:8%;rotate:3deg','https://edunest.freebuff.site/','edunest.jpg'],
-  ['Dine Craft','Restaurant Website','#85CED1','#11393E','#FFFFFF','#397F83','#85CED1','plate',0,'left:8%;top:8%;rotate:-3deg','https://dineCraft.freebuff.site/','dinecraft.jpg']
+  ['Real Estate','Real Estate Website','#DDF2F2','#11393E','#FFFFFF','#397F83','#85CED1','house',0,'right:8%;top:8%;rotate:-3deg','https://real-estate-594bib.freebuff.site/','real-estate.webp'],
+  ['Gym Website','Gym Website','#85CED1','#11393E','#FFFFFF','#397F83','#85CED1','ring',1,'left:6%;top:10%;rotate:2deg','https://gym-aock7s.freebuff.site/','gym.webp'],
+  ['E-Commerce Website','E-Commerce Website','#FFFFFF','#11393E','#DDF2F2','#397F83','#85CED1','tag',1,'left:10%;top:6%;rotate:-2deg','https://ecommerce-nk2ox8.freebuff.site/','ecommerce.webp'],
+  ['CarePoint','Clinic Website','#DDF2F2','#11393E','#FFFFFF','#397F83','#85CED1','plus',1,'left:6%;top:8%;rotate:3deg','https://carepoint.freebuff.site/','carepoint.webp'],
+  ['EduNest','School Website','#FFFFFF','#11393E','#DDF2F2','#397F83','#85CED1','arch',0,'right:5%;top:8%;rotate:3deg','https://edunest.freebuff.site/','edunest.webp'],
+  ['Dine Craft','Restaurant Website','#85CED1','#11393E','#FFFFFF','#397F83','#85CED1','plate',0,'left:8%;top:8%;rotate:-3deg','https://dineCraft.freebuff.site/','dinecraft.webp']
 ];
-$('#pjg')[0].innerHTML=P.map((p,i)=>`<article class="pj rv" aria-label="${p[0]}"><div class="vz"><div class="browser-frame"><div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>${new URL(p[10]).hostname}</span></div><img class="project-shot" src="assets/projects/${p[11]}" alt="${p[0]} live website preview" loading="lazy" decoding="async"></div></div><div class="ft"><div class="pj-meta"><span class="pj-num">0${i+1}</span><div><h3>${p[0]}</h3>${p[1]!==p[0]?`<p class="pj-cat">${p[1]}</p>`:''}</div></div><a class="live-demo" href="${p[10]}" target="_blank" rel="noopener noreferrer" aria-label="Live demo of ${p[0]}">Live Demo</a></div></article>`).join('');
+$('#pjg')[0].innerHTML=P.map((p,i)=>`<article class="pj rv" aria-label="${p[0]}"><div class="vz"><div class="browser-frame"><div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>${new URL(p[10]).hostname}</span></div><img class="project-shot" src="assets/projects/${p[11].replace('.webp','-400.webp')}" srcset="assets/projects/${p[11].replace('.webp','-400.webp')} 400w, assets/projects/${p[11]} 800w" sizes="(max-width: 600px) 310px, 388px" width="400" height="250" alt="${p[0]} live website preview" loading="lazy" decoding="async"></div></div><div class="ft"><div class="pj-meta"><span class="pj-num">0${i+1}</span><div><h3>${p[0]}</h3>${p[1]!==p[0]?`<p class="pj-cat">${p[1]}</p>`:''}</div></div><a class="live-demo" href="${p[10]}" target="_blank" rel="noopener noreferrer" aria-label="Live demo of ${p[0]}">Live Demo</a></div></article>`).join('');
 
 $('#wall .cols>div').forEach((c,k)=>{const r=P.slice(k*2).concat(P.slice(0,k*2));c.innerHTML=r.concat(r).map(p=>mock(p[4],p[5],p[6],p[0].toLowerCase(),SH[p[7]])).join('')});
 
@@ -1349,7 +1353,7 @@ const proto=mock('#FFFFFF','#11393E','#85CED1','your-prototype · preview',SH.pl
 function show(i,first){
   cur=i;const s=ST[i];
   $('#tl button').forEach((b,j)=>{b.setAttribute('aria-selected',j==i);b.tabIndex=j==i?0:-1;b.classList.toggle('dn2',j<i)});
-  $('#pgb')[0].style.width=(i/5*100)+'%';
+  $('#pgb')[0].style.transform='scaleX('+(i/5)+')';
   pp.setAttribute('aria-labelledby','t'+i);
   pp.className='pp glass-sweep';
   pp.innerHTML=`<div class="tx"><span class="no ui">Step 0${i+1} of 06</span><h3>${s[0]}</h3><p>${s[2]}</p><ul>${s[3].map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="vs">${s[6]=='PROTO'?proto:s[6]}</div>`;
@@ -1359,12 +1363,12 @@ function show(i,first){
 $('#tl button').forEach((b,i)=>{b.onclick=()=>show(i);b.onkeydown=e=>{if(e.key=='ArrowRight'||e.key=='ArrowLeft'){e.preventDefault();const n=Math.max(0,Math.min(5,i+(e.key=='ArrowRight'?1:-1)));show(n);$('#t'+n)[0].focus()}}});
 $('#pv')[0].onclick=()=>show(cur-1);$('#nx')[0].onclick=()=>show(cur+1);show(0,true);
 
-// Testimonials: add only approved, permission-given testimonials here. Empty shows the intro.
+// Testimonials are baked in by the website build from the approved, published content snapshot.
 const TESTIMONIALS=[]; // {name, company, project, text, photo?}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function renderTestimonials(list,root){
   if(!list.length){root.innerHTML='<div class="te glass-sweep"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M8 30V20a10 10 0 0110-10M26 30V20a10 10 0 0110-10"/><path d="M8 30h10v8H8zM26 30h10v8H26z"/></svg><div><h3>Client stories are on the way</h3><p>We only share feedback that real clients have given us permission to publish. Their words will appear here once our first projects are complete.</p></div></div>';return}
-  root.innerHTML=`<div class="tc" role="region" aria-label="Client testimonials">${list.map(t=>`<figure class="tq glass-sweep"><blockquote>“${esc(t.text)}”</blockquote><figcaption><span class="av">${t.photo?`<img src="${esc(t.photo)}" alt="${esc(t.name)}">`:esc(t.name.split(' ').map(w=>w[0]).slice(0,2).join(''))}</span><div><b>${esc(t.name)}</b><span class="m">${esc(t.company)} · ${esc(t.project)}</span></div></figcaption></figure>`).join('')}</div>`;
+  root.innerHTML=`<div class="tc" role="region" aria-label="Client testimonials">${list.map(t=>{const detail=[t.designation,t.company].filter(Boolean).map(esc).join(' · ');return `<figure class="tq glass-sweep"><blockquote>“${esc(t.text)}”</blockquote><figcaption><span class="av">${t.photo?`<img src="${esc(t.photo)}" alt="${esc(t.name)}">`:esc(t.name.split(' ').map(w=>w[0]).slice(0,2).join(''))}</span><div><b>${esc(t.name)}</b>${detail?`<span class="m">${detail}</span>`:''}${t.rating?`<span class="m" aria-label="Rating ${t.rating} out of 5">${'★'.repeat(t.rating)}</span>`:''}</div></figcaption></figure>`}).join('')}</div>`;
 }
 renderTestimonials(TESTIMONIALS,$('#tm')[0]);
 
@@ -1383,10 +1387,10 @@ bt.onclick=()=>tog(!open);$('#mm a').forEach(x=>x.onclick=()=>tog(false));
 addEventListener('keydown',e=>{if(e.key=='Escape'&&open)tog(false)});
 const nl=$('#nl')[0],pill=$('#pill')[0];$('a',nl).forEach(x=>x.onmouseenter=()=>pill.style.cssText=`left:${x.offsetLeft}px;width:${x.offsetWidth}px;opacity:1`);nl.onmouseleave=()=>pill.style.opacity=0;
 $('.btn').forEach(b=>b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();b.style.setProperty('--x',e.clientX-r.left+'px');b.style.setProperty('--y',e.clientY-r.top+'px')}));
-$('[data-split]').forEach(h=>{h.setAttribute('aria-label',h.textContent);h.innerHTML=h.textContent.split(' ').map(w=>`<span class="wd" aria-hidden="true"><i>${w}</i></span>`).join(' ')});
+if(ok)$('[data-split]').forEach(h=>{h.setAttribute('aria-label',h.textContent);h.innerHTML=h.textContent.split(' ').map(w=>`<span class="wd" aria-hidden="true"><i>${w}</i></span>`).join(' ')});
 
 // form
-const R={n:v=>v.trim().length>1||'Please enter your name.',e:v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())||'Please enter a valid email address.',t:v=>!!v||'Please choose a type of project.',m:v=>v.trim().length>=10||'Please describe your project in at least 10 characters.'};
+const R={n:v=>v.trim().length>1||'Please enter your name.',e:v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())||'Please enter a valid email address.',p:v=>{const d=v.replace(/\D/g,'');return (d.length>=7&&d.length<=15)||'Please enter a valid phone number.'},t:v=>!!v||'Please choose a type of project.',m:v=>v.trim().length>=10||'Please describe your project in at least 10 characters.'};
 const chk=id=>{const el=$('#'+id)[0],r=R[id](el.value),bad=r!==true;el.setAttribute('aria-invalid',bad);$('#er-'+id)[0].textContent=bad?r:'';return !bad};
 Object.keys(R).forEach(id=>{const el=$('#'+id)[0];el.addEventListener('blur',()=>chk(id));el.addEventListener('input',()=>{if(el.getAttribute('aria-invalid')=='true')chk(id)});el.addEventListener('change',()=>{if(el.getAttribute('aria-invalid')=='true')chk(id)})});
 $('#fm')[0].addEventListener('submit',async e=>{
@@ -1396,7 +1400,7 @@ $('#fm')[0].addEventListener('submit',async e=>{
   if(!endpoint){o.hidden=false;o.textContent='The contact service is not configured yet. Please use the listed contact details.';return}
   const button=$('#fm button[type="submit"]')[0];button.disabled=true;button.querySelector('span').textContent='Sending…';o.hidden=true;
   try{
-    const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('#n')[0].value.trim(),email:$('#e')[0].value.trim(),company:$('#c')[0].value.trim(),projectType:$('#t')[0].value,message:$('#m')[0].value.trim(),website:$('#website')[0].value})});
+    const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',...(window.MBU_BOOKING?.anonKey?{apikey:window.MBU_BOOKING.anonKey}:{})},body:JSON.stringify({name:$('#n')[0].value.trim(),email:$('#e')[0].value.trim(),phone:$('#p')[0].value.trim(),company:$('#c')[0].value.trim(),projectType:$('#t')[0].value,message:$('#m')[0].value.trim(),website:$('#website')[0].value})});
     const result=await response.json();if(!response.ok)throw new Error(result.error||'Could not submit your request.');
     o.hidden=false;o.textContent='Thanks. Your request has been received. We will contact you soon.';$('#fm')[0].reset();if(ok)M.animate(o,{opacity:[0,1],transform:['translateY(8px)','none']},{duration:.5});
   }catch(error){o.hidden=false;o.textContent=error.message||'Could not submit your request. Please try again.'}
@@ -1415,39 +1419,53 @@ $('#faq-list .faq-q').forEach(btn=>{
 // motion
 function start(){
   if(!ok)return;const {animate,inView,scroll,stagger}=M,E=[.2,.8,.1,1];
+
+  // Animate hero elements immediately without forcing offscreen layout reads.
   $('.hero [data-split] i').forEach(i=>i.style.transform='translateY(110%)');
   animate('.hero [data-split] i',{transform:['translateY(110%)','none']},{delay:stagger(.05),duration:.9,ease:E});
   animate('nav',{opacity:[0,1],transform:['translate(-50%,-20px)','translate(-50%,0)']},{delay:.5,duration:.8});
   animate('.hb',{scale:[.85,1]},{delay:.3,duration:.9,ease:E});
   $('.hero .rv').forEach((el,i)=>{el.style.opacity=0;animate(el,{opacity:[0,1],transform:['translateY(26px)','none']},{delay:.5+i*.14,duration:.9,ease:E})});
   animate('.wall .cols',{opacity:[0,1],x:[90,0]},{delay:.5,duration:1.4,ease:E});
-  $('[data-split]').filter(h=>!h.closest('.hero')).forEach(h=>{
-    const words=$('i',h);
-    words.forEach(i=>i.style.transform='translateY(110%)');
-    const play=()=>{if(h.dataset.played)return;h.dataset.played='1';animate(words,{transform:['translateY(110%)','none']},{delay:stagger(.045),duration:.75,ease:E})};
-    inView(h,play,{amount:.1});
-    if(h.getBoundingClientRect().top<innerHeight)play();
-  });
-  $('.rv').filter(e=>!e.closest('.hero')).forEach(el=>{
-    el.style.opacity=0;
-    const sib=[...el.parentNode.children].indexOf(el);
-    const play=()=>{if(el.dataset.played)return;el.dataset.played='1';animate(el,{opacity:[0,1],transform:['translateY(28px)','none']},{duration:.8,delay:el.closest('.pjg,.svg2,.p3l,.trs,.faq-list')?(sib%2)*.08:0,ease:E})};
-    inView(el,play,{amount:.08});
-    if(el.getBoundingClientRect().top<innerHeight)play();
-  });
-  {const wl=$('#wall')[0];scroll(p=>wl.style.translate=`0 ${-p*150}px`,{target:$('.hero')[0],offset:['start start','end start']})}
-  if(matchMedia('(hover:hover) and (pointer:fine)').matches){
-    const wl=$('#wall')[0];
-    addEventListener('pointermove',e=>{if(innerWidth<900||scrollY>innerHeight)return;wl.style.rotate=`${11+(e.clientX/innerWidth-.5)*5}deg`},{passive:true});
-    $('.pj').forEach(c=>{
-      c.onmousemove=e=>{const r=c.getBoundingClientRect();c.style.transform=`translateY(-6px) perspective(1200px) rotateX(${(.5-(e.clientY-r.top)/r.height)*2.2}deg) rotateY(${((e.clientX-r.left)/r.width-.5)*2.2}deg)`};
-      c.onmouseleave=()=>{c.style.transition='transform .45s cubic-bezier(.2,.8,.1,1)';c.style.transform='';setTimeout(()=>{c.style.transition=''},460)};
+
+  // Defer non-hero split-heading, reveal, scroll, and hover setup until idle.
+  const initDeferred=()=>{
+    const splitHeads=$('[data-split]').filter(h=>!h.closest('.hero'));
+    const revealEls=$('.rv').filter(e=>!e.closest('.hero'));
+
+    splitHeads.forEach(h=>{
+      const words=$('i',h);
+      words.forEach(i=>i.style.transform='translateY(110%)');
+      const play=()=>{if(h.dataset.played)return;h.dataset.played='1';animate(words,{transform:['translateY(110%)','none']},{delay:stagger(.045),duration:.75,ease:E})};
+      inView(h,play,{amount:.1});
     });
-  }
+
+    revealEls.forEach(el=>{
+      const sib=[...el.parentNode.children].indexOf(el);
+      const play=()=>{if(el.dataset.played)return;el.dataset.played='1';animate(el,{opacity:[0,1],transform:['translateY(28px)','none']},{duration:.8,delay:el.closest('.pjg,.svg2,.p3l,.trs,.faq-list')?(sib%2)*.08:0,ease:E})};
+      inView(el,play,{amount:.08});
+    });
+
+    if(innerWidth>900){const wl=$('#wall')[0];scroll(p=>wl.style.translate=`0 ${-p*150}px`,{target:$('.hero')[0],offset:['start start','end start']})}
+    if(matchMedia('(hover:hover) and (pointer:fine)').matches){
+      const wl=$('#wall')[0];
+      addEventListener('pointermove',e=>{if(innerWidth<900||scrollY>innerHeight)return;wl.style.rotate=`${11+(e.clientX/innerWidth-.5)*5}deg`},{passive:true});
+      $('.pj').forEach(c=>{
+        c.onmousemove=e=>{const r=c.getBoundingClientRect();c.style.transform=`translateY(-6px) perspective(1200px) rotateX(${(.5-(e.clientY-r.top)/r.height)*2.2}deg) rotateY(${((e.clientX-r.left)/r.width-.5)*2.2}deg)`};
+        c.onmouseleave=()=>{c.style.transition='transform .45s cubic-bezier(.2,.8,.1,1)';c.style.transform='';setTimeout(()=>{c.style.transition=''},460)};
+      });
+    }
+  };
+  if('requestIdleCallback' in window){requestIdleCallback(initDeferred,{timeout:1200})}else{setTimeout(initDeferred,200)}
 }
 const ld=$('#ld')[0],done=()=>{if(!ld.isConnected)return;if(ok)M.animate(ld,{transform:['none','translateY(-100%)']},{duration:.9,ease:[.7,0,.2,1]}).finished.then(()=>ld.remove());else ld.remove()};
-if(ok)setTimeout(()=>{done();start()},1600);else ld.remove();
-setTimeout(()=>{if(ld.isConnected)ld.remove()},4000);
+if(ok){start();requestAnimationFrame(done)}else ld.remove();
+
 </script>
 </body>
 </html>
+
+
+
+
+

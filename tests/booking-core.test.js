@@ -1,7 +1,15 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { generateSlots, datesWithSlots, zonedToUtc, localParts, isSlotAvailable, validateBookingInput, DEFAULT_HOURS, addDays, formatSlot } from '../shared/booking-core.js';
+import { generateSlots, datesWithSlots, zonedToUtc, localParts, isSlotAvailable, validateBookingInput, DEFAULT_HOURS, addDays, formatSlot, isDateStr } from '../shared/booking-core.js';
 const now = new Date('2027-01-04T00:00:00Z'); // Monday 05:30 IST
 const base = { settings: { timezone: 'Asia/Kolkata', slotMinutes: 30, minNoticeHours: 4, maxDaysAhead: 60 }, hours: DEFAULT_HOURS, now };
+test('date validation rejects impossible calendar dates', () => {
+  assert.equal(isDateStr('2027-02-28'), true);
+  assert.equal(isDateStr('2028-02-29'), true);
+  assert.equal(isDateStr('2027-02-29'), false);
+  assert.equal(isDateStr('2027-02-30'), false);
+  assert.equal(isDateStr('2027-13-01'), false);
+  assert.deepEqual(generateSlots({ ...base, date: '2027-02-30' }), []);
+});
 test('IST conversion round-trips', () => { const d = zonedToUtc('2027-01-05', '10:00', 'Asia/Kolkata'); assert.equal(d.toISOString(), '2027-01-05T04:30:00.000Z'); assert.deepEqual(localParts(d, 'Asia/Kolkata'), { date: '2027-01-05', time: '10:00' }); });
 test('DST-aware zones convert correctly', () => { assert.equal(zonedToUtc('2027-07-01', '09:00', 'America/New_York').toISOString(), '2027-07-01T13:00:00.000Z'); assert.equal(zonedToUtc('2027-01-04', '09:00', 'America/New_York').toISOString(), '2027-01-04T14:00:00.000Z'); });
 test('working-hours slots: Mon-Sat 10:00-19:00 gives 18 half-hour slots; Sunday none', () => { const mon = generateSlots({ ...base, date: '2027-01-05' }); assert.equal(mon.length, 18); assert.equal(mon[0].time, '10:00'); assert.equal(mon.at(-1).time, '18:30'); assert.equal(generateSlots({ ...base, date: '2027-01-10' }).length, 0); });

@@ -8,7 +8,11 @@ const DEFAULT_HOURS = [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, enabled
 const ACTIVE_STATUSES = ['pending', 'confirmed'];
 const pad = (n) => String(n).padStart(2, '0');
 const hm = (t) => { const [h, m] = String(t).split(':').map(Number); return h * 60 + m; };
-const isDateStr = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s + 'T00:00:00Z'));
+const isDateStr = (s) => {
+  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const date = new Date(`${s}T00:00:00.000Z`);
+  return !Number.isNaN(+date) && date.toISOString().slice(0, 10) === s;
+};
 const dtfCache = new Map();
 function dtf(tz) { if (!dtfCache.has(tz)) dtfCache.set(tz, new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })); return dtfCache.get(tz); }
 function parts(ms, tz) { const p = {}; for (const x of dtf(tz).formatToParts(new Date(ms))) p[x.type] = x.value; return p; }

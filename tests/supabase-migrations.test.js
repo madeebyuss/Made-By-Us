@@ -61,3 +61,50 @@ test('Storage deletion is restricted to unreferenced media and payment proofs', 
   assert.match(sql, /public\.media_usage as u\s*join public\.media as m on m\.id = u\.media_id[\s\S]*where m\.path = storage\.objects\.name/i);
   assert.match(sql, /create policy proofs_del on storage\.objects for delete using\s*\([\s\S]*public\.can_manage_finance\(\)[\s\S]*not exists\s*\(\s*select 1 from public\.payments as p\s*where p\.proof_path = storage\.objects\.name\s*\)/i);
 });
+
+test('testimonials are additive and publicly readable only while published', () => {
+  const sql = migration('0005_testimonials.sql');
+  assert.match(sql, /create table public\.testimonials/i);
+  assert.match(sql, /customer_name text not null/i);
+  assert.match(sql, /testimonial_text text not null/i);
+  assert.match(sql, /rating smallint check[\s\S]*between 1 and 5/i);
+  assert.ok(sql.includes("profile_image_url text check (profile_image_url is null or profile_image_url ~ '^https://[^[:space:]]+$')"));
+  assert.match(sql, /is_published boolean not null default false/i);
+  assert.match(sql, /display_order integer not null default 0/i);
+  assert.match(sql, /for select using \(is_published or public\.is_admin\(\)\)/i);
+  assert.match(sql, /for insert with check \(public\.is_admin\(\)\)/i);
+  assert.match(sql, /for update using \(public\.is_admin\(\)\) with check \(public\.is_admin\(\)\)/i);
+  assert.match(sql, /for delete using \(public\.is_admin\(\)\)/i);
+  const save = sql.match(/create or replace function public\.save_website_snapshot\([\s\S]*?\$\$;/i)?.[0];
+  assert.ok(save, 'website snapshot RPC should be defined');
+  assert.match(save, /security invoker/i);
+  assert.match(save, /if not public\.is_admin\(\) then raise exception 'not allowed'/i);
+  assert.match(save, /if p_mode is null or p_mode not in \('draft', 'published'\)/i);
+  assert.match(save, /draft_value = excluded\.draft_value/i);
+  assert.match(save, /published_value = excluded\.published_value/i);
+  assert.match(sql, /grant execute on function public\.save_website_snapshot\(text, jsonb, jsonb, timestamptz, jsonb\) to authenticated/i);
+});
+
+test('website snapshots replace only the requested content and section mode', () => {
+  const sql = migration('0005_testimonials.sql');
+  const save = sql.match(/create or replace function public\.save_website_snapshot\([\s\S]*?\$\$;/i)?.[0];
+  assert.ok(save, 'website snapshot RPC should be defined');
+  const draft = save.split("if p_mode = 'draft' then")[1].split(/\n\s*else\s*\n/)[0];
+  const published = save.split(/\n\s*else\s*\n/).pop();
+  assert.match(draft, /update public\.website_content set draft_value = null/i);
+  assert.match(draft, /update public\.website_sections set visible_draft = true/i);
+  assert.doesNotMatch(draft, /published_value\s*=|visible_published\s*=/i);
+  assert.match(published, /update public\.website_content set published_value = null/i);
+  assert.match(published, /update public\.website_sections set visible_published = true/i);
+  assert.doesNotMatch(published, /draft_value\s*=|visible_draft\s*=/i);
+});
+
+test('inquiry status support adds the existing form phone field and scoped callback updates', () => {
+  const sql = migration('0007_inquiry_admin.sql');
+  assert.match(sql, /alter table public\.contact_submissions\s+add column if not exists phone text/i);
+  assert.match(sql, /grant update \(status\) on table public\.website_requests to authenticated/i);
+  assert.match(sql, /for update\s+to authenticated/i);
+  assert.match(sql, /p\.role in \('owner', 'admin'\)/i);
+  assert.match(sql, /with check/i);
+  assert.doesNotMatch(sql, /delete from|drop table|truncate/i);
+});

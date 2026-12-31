@@ -6,6 +6,8 @@
    1. `supabase/migrations/0001_init.sql`
    2. `supabase/migrations/0002_roles.sql`
    3. `supabase/migrations/0003_complete_features.sql`
+   4. `supabase/migrations/0004_bookings.sql` (only if it is not already applied; preserve the separately configured booking integration)
+   5. `supabase/migrations/0005_testimonials.sql`
 3. Keep each release sequential: commit the current migration file and its reviewed changes before applying it. Apply and verify that version before committing/applying the next one. When using `supabase db push`, ensure the checked-out release contains only the intended next migration as pending; the command applies all pending migrations in that checkout.
 4. These SQL files are **not generally safe to rerun**. Never manually rerun a completed migration or replay a file after an error.
 5. Verify migration history before and after each application:
@@ -64,10 +66,12 @@ Client updates use the `update_client_fields` RPC: accountants can update only f
 Never place service-role, database password or Resend credentials in `VITE_*` variables or frontend source.
 
 ## 4. Website
-1. Publish content and media slots in the admin.
-2. Export `content.json`.
-3. Run `npm run website:build -- content.json`.
-4. Deploy `apps/website/dist`.
+1. Apply migration `0005_testimonials.sql` after verifying the migration history; it adds an RLS-protected testimonials table and does not delete existing rows.
+2. Deploy `supabase/functions/publish-website` with `supabase functions deploy publish-website`.
+3. Configure the Edge Function secret `GITHUB_TOKEN` in Supabase Function Secrets. Use a fine-grained GitHub credential restricted to `madeebyuss/Made-By-Us` with Contents read/write permission. Never put it in `VITE_*` variables, Admin code, browser storage, or chat. The publishing function verifies the caller's access token and reads database content under that user's RLS permissions; it does not need the service-role key.
+4. Before enabling automatic publishing, verify in Vercel that the existing production project is connected to `madeebyuss/Made-By-Us`, uses `main` as its production branch, and serves the existing production URL `https://made-by-us-ebon.vercel.app/`. The project must run `npm run website:build` from the repository root and serve `apps/website/dist`; do not change project/domain settings without operator approval. This repository does not contain Vercel project-link metadata, so those external settings cannot be confirmed from source.
+5. In Admin, edit content and testimonials, review, and click Publish. The Edge Function writes only `apps/website/content.json`; a successful GitHub commit is not proof that Vercel finished its deployment. Verify the production deployment in Vercel before announcing the live update.
+6. For manual builds, run `npm run website:build` to consume the repository content file by default, or `npm run website:build -- <path-to-content.json>` to use an exported snapshot.
 
 ## 5. Windows installer
 1. Run `npm ci`.

@@ -10,6 +10,9 @@ test('collection permissions match role-specific RLS operations', () => {
   assert.equal(canRolePerform('accountant', 'edit', 'contact_submissions'), true);
   assert.equal(canRolePerform('staff', 'create', 'clients'), true);
   assert.equal(canRolePerform('staff', 'create', 'projects'), false);
+  assert.equal(canRolePerform('admin', 'create', 'testimonials'), true);
+  assert.equal(canRolePerform('owner', 'delete', 'testimonials'), true);
+  assert.equal(canRolePerform('staff', 'edit', 'testimonials'), false);
 });
 
 test('client update columns are role-limited', () => {

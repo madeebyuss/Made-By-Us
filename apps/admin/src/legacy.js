@@ -3,6 +3,7 @@
 // Profile button, quotation client link, and history hooks.
 const $=(q,c=document)=>c.querySelector(q),$$=(q,c=document)=>[...c.querySelectorAll(q)];
 import { store } from './store.js';
+import { supabase } from './supabase.js';
 import { calculateDocument, validateDocumentInput } from '../../../shared/documents.js';
 import { nextDocumentNumber } from './supabase.js';
 import { canRoleUpdateClientField } from './permissions.js';
@@ -16,15 +17,80 @@ let clients=store.list('clients'),cnt=LS.get('mbu_counters',{qt:1,inv:1}),cfg=st
 const saveC=()=>store.setLocal('clients',clients);
 // ---- auth (client-side only)
 const gate=$('#gate'),app=$('#app');let setup=!LS.get('mbu_pw',null);
-function gateUI(){$('#gt').textContent=store.productionAuthRequired?'Supabase configuration required':store.configured?'Sign in with your agency account':setup?'Create admin password':'Sign in';$('#gd').textContent=store.productionAuthRequired?'This production build cannot run without Supabase Auth configuration. Configure the browser-safe URL and anon key, then redeploy.':store.configured?'Use the email and password provisioned by your Super Admin.':setup?'First run: choose a password of at least 8 characters. Stored as a hash in this browser only.':'Enter your admin password.';$('#gel').hidden=!store.configured||store.productionAuthRequired;$('#gcl').hidden=store.configured||!setup;$('#gb').textContent=store.productionAuthRequired?'Unavailable':store.configured?'Sign in':setup?'Create password':'Sign in';$('#gp').disabled=store.productionAuthRequired;$('#gp2').disabled=store.productionAuthRequired;$('#gb').disabled=store.productionAuthRequired;if(store.initError)msg($('#gm'),store.initError.message)}
+const recoveryHash=new URLSearchParams(window.location.hash.slice(1)).get('type')==='recovery';
+let recoveryMode=recoveryHash||new URLSearchParams(window.location.search).has('code');
+function gateUI(){
+if(recoveryMode){
+$('#gt').textContent='Reset admin password';
+$('#gd').textContent='Enter your new password and confirm it.';
+$('#gel').hidden=true;
+$('#gcl').hidden=false;
+$('#gforgot').hidden=true;
+$('#gb').textContent='Update password';
+$('#gpl').textContent='New password';
+$('#gp').autocomplete='new-password';
+$('#gp').disabled=false;
+$('#gp2').disabled=false;
+$('#gb').disabled=false;
+return;
+}
+$('#gforgot').hidden=false;$('#gpl').textContent='Password';$('#gp').autocomplete='current-password';$('#gt').textContent=store.productionAuthRequired?'Supabase configuration required':store.configured?'Sign in with your agency account':setup?'Create admin password':'Sign in';$('#gd').textContent=store.productionAuthRequired?'This production build cannot run without Supabase Auth configuration. Configure the browser-safe URL and anon key, then redeploy.':store.configured?'Use the email and password provisioned by your Super Admin.':setup?'First run: choose a password of at least 8 characters. Stored as a hash in this browser only.':'Enter your admin password.';$('#gel').hidden=!store.configured||store.productionAuthRequired;$('#gcl').hidden=store.configured||!setup;$('#gb').textContent=store.productionAuthRequired?'Unavailable':store.configured?'Sign in':setup?'Create password':'Sign in';$('#gp').disabled=store.productionAuthRequired;$('#gp2').disabled=store.productionAuthRequired;$('#gb').disabled=store.productionAuthRequired;if(store.initError)msg($('#gm'),store.initError.message)}
+supabase?.auth?.onAuthStateChange((event)=>{
+if(event==='PASSWORD_RECOVERY'){
+recoveryMode=true;
+setup=false;
+gate.hidden=false;
+app.hidden=true;
+gateUI();
+msg($('#gm'),'Enter your new password.',true);
+}
+});
 gateUI();
 $('#gf').addEventListener('submit',async e=>{e.preventDefault();const p=$('#gp').value;
+if(recoveryMode){
+if(p.length<8)return msg($('#gm'),'Use at least 8 characters.');
+if(p!==$('#gp2').value)return msg($('#gm'),'Passwords do not match.');
+if(!store.configured)return msg($('#gm'),'Supabase Auth is not configured.');
+try{
+$('#gb').disabled=true;
+const {error}=await supabase.auth.updateUser({password:p});
+if(error)throw error;
+const {error:signOutError}=await supabase.auth.signOut();
+if(signOutError)throw signOutError;
+recoveryMode=false;
+$('#gp').value='';$('#gp2').value='';
+sessionStorage.removeItem('mbu_ok');
+const cleanUrl=new URL(window.location.href);
+cleanUrl.searchParams.delete('code');
+cleanUrl.hash='';
+window.history.replaceState(null,'',cleanUrl.pathname+cleanUrl.search);
+gateUI();
+msg($('#gm'),'Password updated. Sign in with your new password.',true);
+}catch(error){msg($('#gm'),error.message)}
+finally{$('#gb').disabled=false}
+return;
+}
 if(store.productionAuthRequired)return msg($('#gm'),'Supabase configuration is required for production.');
 if(store.configured){try{await store.signIn($('#ge').value.trim(),p);sessionStorage.setItem('mbu_ok','1');enter()}catch(er){msg($('#gm'),er.message)}return}
 if(setup){if(p.length<8)return msg($('#gm'),'Use at least 8 characters.');if(p!==$('#gp2').value)return msg($('#gm'),'Passwords do not match.');LS.set('mbu_pw',await sha(p));setup=false}
 else if(await sha(p)!==LS.get('mbu_pw'))return msg($('#gm'),'Incorrect password.');
 sessionStorage.setItem('mbu_ok','1');enter()});
-function enter(){gate.hidden=true;app.hidden=false;init()}
+$('#gforgot')?.addEventListener('click',async()=>{
+  const email=$('#ge').value.trim();
+  if(!store.configured)return msg($('#gm'),'Supabase Auth is not configured.');
+  if(!email)return msg($('#gm'),'Enter your admin email first.');
+  const button=$('#gforgot');
+  button.disabled=true;
+  try{
+    const {error}=await supabase.auth.resetPasswordForEmail(email,{
+      redirectTo:window.location.origin+'/'
+    });
+    if(error)throw error;
+    msg($('#gm'),'Password reset link sent. Check your email.',true);
+  }catch(error){msg($('#gm'),error.message)}
+  finally{button.disabled=false}
+});
+function enter(){clients=store.list('clients');cfg=store.get('settings',{});gate.hidden=true;app.hidden=false;init()}
 // logout button is created by modules.js (sidebar)
 
 // ---- clients
@@ -95,7 +161,7 @@ $('#q-cl').innerHTML=CL.map((c,i)=>`<label>${i+1}. ${c[0]}<textarea id="cl${i}" 
 $('#q-go').onclick=async()=>{const m=$('#q-m');if(!window.jspdf)return msg(m,'PDF library failed to load. Check your connection and reload.');
 const cn=$('#q-c').value.trim(),its=items.filter(i=>i.d.trim()||num(i.unitPrice));if(!cn)return msg(m,'Client name is required.');if(!its.length||!its.some(i=>num(i.unitPrice)))return msg(m,'Add at least one line item with a unit price.');
 const input={...documentInput('q'),items:its.map(i=>({description:i.d,deliverables:i.v,quantity:i.quantity,unitPrice:i.unitPrice}))};try{validateDocumentInput(input)}catch(error){return msg(m,error.message)}
-let no=$('#q-no').value.trim();if(!no)no=store.remote?await nextDocumentNumber('QT'):qn();const doc=calculateDocument({...input,paidAmount:$('#q-paid').value}),d=new jspdf.jsPDF({unit:'mm',format:'a4'});
+let no=$('#q-no').value.trim();if(!no&&store.remote){try{no=await nextDocumentNumber('QT')}catch(error){return msg(m,`Could not reserve a quotation number: ${error.message}`)}}if(!no)no=qn();const doc=calculateDocument({...input,paidAmount:$('#q-paid').value}),d=new jspdf.jsPDF({unit:'mm',format:'a4'});
 head(d,'QUOTATION & SERVICE AGREEMENT',['No: '+no,'Date: '+fd($('#q-d').value),'Valid until: '+fd($('#q-v').value)]);
 box(d,14,47,87,32,'Prepared for',[cn,$('#q-b').value,$('#q-p').value&&'Phone: '+$('#q-p').value,$('#q-a').value]);
 box(d,109,47,87,32,'Project',[$('#q-t').value||'Project quotation','Timeline: '+($('#q-tl').value||'-')]);
@@ -127,7 +193,7 @@ $('#i-auto').onclick=()=>{const c=clients.find(x=>x.id===$('#i-cl').value),paid=
 $('#i-go').onclick=async()=>{const m=$('#i-m2');if(!window.jspdf)return msg(m,'PDF library failed to load. Check your connection and reload.');
 const cn=$('#i-c').value.trim()||$('#i-b').value.trim(),doc=receiptTotals(),amt=doc.paidAmount,b=doc.pendingAmount;if(!cn)return msg(m,'Client or business name is required.');if(!amt)return msg(m,'Enter the amount paid now.');if(!doc.items.some(i=>num(i.unitPrice)))return msg(m,'Add at least one receipt line item with a unit price.');
 try{validateDocumentInput({...documentInput('i'),items:receiptItems})}catch(error){return msg(m,error.message)}
-let no=$('#i-no').value.trim();if(!no)no=store.remote?await nextDocumentNumber('INV'):inn();const paid=b<=0,d=new jspdf.jsPDF({unit:'mm',format:'a4'}),mil=$('#i-m').value;
+let no=$('#i-no').value.trim();if(!no&&store.remote){try{no=await nextDocumentNumber('INV')}catch(error){return msg(m,`Could not reserve a receipt number: ${error.message}`)}}if(!no)no=inn();const paid=b<=0,d=new jspdf.jsPDF({unit:'mm',format:'a4'}),mil=$('#i-m').value;
 head(d,'INVOICE & PAYMENT RECEIPT',['No: '+no,'Payment date: '+fd($('#i-d').value)]);
 d.setFillColor(...(paid?EM:AMB));d.roundedRect(14,46,paid?30:52,9,4.5,4.5,'F');d.setTextColor(255);d.setFont('helvetica','bold');d.setFontSize(10);d.text(paid?'PAID':'PARTIAL PAYMENT',14+(paid?15:26),52,{align:'center'});
 box(d,14,62,87,30,'Received from',[cn,$('#i-b').value&&$('#i-b').value!==cn?$('#i-b').value:'',$('#i-p').value&&'Phone: '+$('#i-p').value]);
@@ -150,9 +216,31 @@ $('#npb').onclick=async()=>{const p=$('#np').value;if(p.length<8)return msg($('#
 function init(){renderC();renderItems();renderReceiptItems();$('#q-no').value=qn();$('#q-d').value=today();$('#q-v').value=addD(15);$('#i-no').value=inn();$('#i-d').value=today();$('#i-rec').closest('label').hidden=store.remote;const canManageSettings=store.can('edit','settings');$('#s-save').hidden=!canManageSettings;['s-e','s-p','s-a','s-gstin','s-tax-name','s-tax-rate','s-tax-mode'].forEach(id=>$('#'+id).disabled=store.remote&&!canManageSettings);$('#rs').closest('label').hidden=store.remote||!canManageSettings;$('#np').closest('label').hidden=store.remote;$('#npb').hidden=store.remote;$('#s-e').value=cfg.email||'';$('#s-p').value=cfg.phone||'';$('#s-a').value=cfg.address||'';$('#s-gstin').value=cfg.gstin||'';$('#s-tax-name').value=cfg.taxName||'GST';$('#s-tax-rate').value=cfg.taxRate||0;$('#s-tax-mode').value=cfg.taxMode||'exclusive';$('#q-tax-rate').value=cfg.taxRate||0;$('#q-tax-mode').value=cfg.taxMode||'exclusive';$('#i-tax-rate').value=cfg.taxRate||0;$('#i-tax-mode').value=cfg.taxMode||'exclusive';totals();receiptTotals();fillClientSel();window.__mbuInitModules&&window.__mbuInitModules()}
 
 
-if (
+if (!recoveryMode && (
   (store.configured && store.profile) ||
   (!store.configured && sessionStorage.getItem('mbu_ok') === '1')
-) {
+)) {
   enter();
 }
+
+
+
+
+
+
+
+
+// PASSWORD_EYE_TOGGLE
+document.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-eye]');
+  if (!button) return;
+
+  const input = document.getElementById(button.dataset.eye);
+  if (!input) return;
+
+  const show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  button.textContent = show ? '🙈' : '👁';
+  button.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  button.setAttribute('aria-pressed', String(show));
+});

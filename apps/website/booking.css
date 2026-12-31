@@ -1,24 +1,27 @@
 .bk {
+  box-sizing: border-box;
   width: min(880px, calc(100% - 1.6rem));
-  max-height: calc(100% - 1.6rem);
+  max-height: calc(100dvh - 1.6rem);
+  margin: auto;
   padding: 0;
-  border: 1.5px solid rgba(255, 255, 255, .92);
+  overflow: hidden;
+  border: 1.5px solid rgba(255, 255, 255, .96);
   border-radius: 26px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, .68) 0%, rgba(226, 246, 247, .54) 100%);
+  background: linear-gradient(135deg, #ffffff 0%, #ebf8f9 100%);
   color: var(--teal-ink, var(--deep-aqua));
-  box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, .96), 0 28px 72px rgba(45, 126, 132, .26);
+  box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, .98), 0 28px 72px rgba(15, 58, 62, .32);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   font: 400 1rem/1.5 Newsreader, Georgia, serif;
 }
 .bk::backdrop {
-  background: rgba(133, 206, 209, .34);
+  background: rgba(11, 36, 41, .48);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 .bk[open] { animation: none; }
 @keyframes bkp { from { opacity: 0; transform: translateY(10px) scale(.99); } }
-.bk-box { display: grid; gap: .9rem; max-height: calc(100vh - 1.6rem); padding: 1.4rem 1.6rem 1.2rem; overflow: auto; }
+.bk-box { box-sizing: border-box; display: grid; gap: .9rem; max-height: calc(100dvh - 1.6rem - 3px); padding: 1.4rem 1.6rem 1.4rem; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
 .bk-h { display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
 .bk-h h2 { max-width: none; color: var(--deep-aqua); font-size: 1.5rem; line-height: 1.1; }
 .bk-h h2:focus { outline: none; }
@@ -47,7 +50,7 @@
 .bk-steps li.done span,.bk-day.sel,.bk-time.sel { background: var(--deep-aqua); color: var(--white); }
 .bk-pick { display: grid; grid-template-columns: 1.1fr .9fr; align-items: start; gap: 1.3rem; }
 .bk-pick>* { min-width: 0; }
-.bk-cal,.bk-sum { border: 1.5px solid rgba(255, 255, 255, .92); border-radius: 18px; background: linear-gradient(135deg, rgba(255, 255, 255, .58), rgba(226, 246, 247, .38)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), 0 12px 28px -8px rgba(45, 126, 132, .14); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.bk-cal,.bk-sum { border: 1.5px solid rgba(255, 255, 255, .96); border-radius: 18px; background: linear-gradient(135deg, rgba(255, 255, 255, .95), rgba(235, 248, 249, .92)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .98), 0 12px 28px -8px rgba(45, 126, 132, .14); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .bk-cal { padding: 1rem; }
 .bk-cal-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: .7rem; color: var(--deep-aqua); font: 700 1rem 'Bricolage Grotesque', sans-serif; }
 .bk-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .3rem; }
@@ -98,7 +101,7 @@
 .bk-field { display: grid; gap: .3rem; margin-bottom: .8rem; }
 .bk-field label { color: var(--deep-aqua); font: 700 .88rem 'Bricolage Grotesque', sans-serif; }
 .bk-opt { color: var(--deep-aqua); font-weight: 500; }
-.bk-field input,.bk-field textarea,.bk-link { width: 100%; border: 1px solid rgba(133, 206, 209, .48); border-radius: 12px; background: rgba(255, 255, 255, .78); color: var(--deep-aqua); }
+.bk-field input,.bk-field textarea,.bk-link { width: 100%; border: 1px solid rgba(133, 206, 209, .58); border-radius: 12px; background: rgba(255, 255, 255, .98); color: var(--deep-aqua); }
 .bk-field input,.bk-field textarea { padding: .7rem .9rem; font: 400 1rem Newsreader, serif; }
 .bk-field input:focus,.bk-field textarea:focus { outline: 2px solid var(--deep-aqua); outline-offset: 1px; border-color: var(--brand-aqua); box-shadow: 0 0 0 3px rgba(133, 206, 209, .22); }
 .bk-field input::placeholder,.bk-field textarea::placeholder { color: rgba(57, 127, 131, .76); }
@@ -116,8 +119,9 @@
 .bk-box a:not(.bk-btn) { color: var(--deep-aqua); }
 @media(max-width:700px) {
   .bk-pick { grid-template-columns: minmax(0, 1fr); }
-  .bk { width: 100%; max-height: 100%; margin: auto 0 0; border-radius: 24px 24px 0 0; }
-  .bk-box { max-height: 100dvh; padding: 1rem 1rem 1.1rem; }
+  .bk { width: 100%; max-width: 100%; max-height: 100dvh; margin: auto 0 0; border-radius: 24px 24px 0 0; }
+  .bk-box { max-height: calc(100dvh - 3px); padding: 1rem 1rem 1.4rem; }
+  .bk-times { max-height: none; overflow: visible; }
   .bk-row { grid-template-columns: 1fr; gap: .1rem; }
   .bk-f { align-items: stretch; }
   .bk-f .bk-btn { flex: 1; }

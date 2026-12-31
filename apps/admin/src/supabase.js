@@ -6,6 +6,23 @@ export const configured = Boolean(url && key);
 export const supabase = configured ? createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true } }) : null;
 export const signIn = (email, password) => supabase.auth.signInWithPassword({ email, password });
 export const signOut = () => supabase.auth.signOut();
+export async function publishWebsiteToGitHub() {
+  const { data, error } = await supabase.functions.invoke('publish-website');
+  if (error) {
+    let message = error.message;
+    if (error.context instanceof Response) {
+      try {
+        const body = await error.context.clone().json();
+        if (typeof body.error === 'string') message = body.error;
+      } catch {
+        // Keep the Functions client error when the response is not JSON.
+      }
+    }
+    throw new Error(message);
+  }
+  if (!data?.ok) throw new Error(data?.error || 'The publishing service returned an invalid response.');
+  return data;
+}
 export async function currentRole() {
   const { data: { user } } = await supabase.auth.getUser(); if (!user) return null;
   const { data, error } = await supabase.from('profiles').select('role').eq('id', user.id).single();
@@ -42,11 +59,13 @@ const mappings = {
   receipts: { no: 'number', paymentId: 'payment_id', clientId: 'client_id', date: 'issued_on', milestone: 'milestone', balance: 'balance_due', status: 'status' },
   media: { path: 'path', alt: 'alt', mime: 'mime_type', size: 'size_bytes', usage: 'usage' },
   advance_payments: { clientId: 'client_id', projectId: 'project_id', date: 'paid_on', amount: 'amount', mode: 'mode', reference: 'reference', notes: 'notes' },
+  testimonials: { name: 'customer_name', designation: 'designation_company', text: 'testimonial_text', rating: 'rating', photo: 'profile_image_url', visible: 'is_published', order: 'display_order' },
 };
-const CREATED_AT_TABLES = new Set(['profiles', 'clients', 'projects', 'payments', 'quotations', 'receipts', 'media', 'advance_payments', 'contact_submissions']);
+const CREATED_AT_TABLES = new Set(['profiles', 'clients', 'projects', 'payments', 'quotations', 'receipts', 'media', 'advance_payments', 'contact_submissions', 'website_requests']);
 
 export function createLoadQuery(client, table) {
   const query = client.from(table).select(table === 'quotations' ? '*, items:quotation_items(*)' : '*');
+  if (table === 'testimonials') return query.order('display_order', { ascending: true }).order('id', { ascending: true });
   return CREATED_AT_TABLES.has(table) ? query.order('created_at', { ascending: false }) : query;
 }
 
@@ -155,8 +174,20 @@ const normalize = (table, rows) => rows.map((row) => {
   return result;
 });
 
+export async function listWebsiteRequests(client = supabase) {
+  const { data, error } = await client.from('website_requests').select('*').eq('request_type', 'callback').order('created_at', { ascending: false });
+  if (error) throw error;
+  return data || [];
+}
+
+export async function listContactSubmissions(client = supabase) {
+  const { data, error } = await client.from('contact_submissions').select('*').order('created_at', { ascending: false });
+  if (error) throw error;
+  return data || [];
+}
+
 export async function loadAll() {
-  const tables = ['profiles', 'clients', 'projects', 'payments', 'quotations', 'receipts', 'media', 'advance_payments', 'website_content', 'website_sections', 'agency_settings', 'contact_information', 'contact_submissions', 'website_media_slots'];
+  const tables = ['profiles', 'clients', 'projects', 'payments', 'quotations', 'receipts', 'media', 'advance_payments', 'website_content', 'website_sections', 'agency_settings', 'contact_information', 'contact_submissions', 'website_requests', 'website_media_slots', 'testimonials'];
   const result = {};
   for (const table of tables) {
     const query = createLoadQuery(supabase, table);
@@ -169,27 +200,22 @@ export async function loadAll() {
     result[key] = table === 'media' ? normalized.map(row => ({ ...row, url: row.path ? supabase.storage.from('media').getPublicUrl(row.path).data.publicUrl : '' })) : (table === 'agency_settings' || table === 'contact_information') ? normalized[0] || {} : normalized;
   }
   const content = result.web_content || [];
-  result.web_draft = { values: Object.fromEntries(content.filter(row => row.draft_value !== null).map(row => [row.key, row.draft_value])), show: Object.fromEntries((result.web_sections || []).map(row => [row.id, row.visible_draft])) };
-  result.web_pub = { values: Object.fromEntries(content.filter(row => row.published_value !== null).map(row => [row.key, row.published_value])), show: Object.fromEntries((result.web_sections || []).map(row => [row.id, row.visible_published])), publishedAt: content.find(row => row.published_at)?.published_at };
+  const snapshot = content.find(row => row.key === '__testimonials_snapshot')?.published_value;
+  result.web_draft = { values: Object.fromEntries(content.filter(row => row.draft_value !== null && row.key !== '__testimonials_snapshot').map(row => [row.key, row.draft_value])), show: Object.fromEntries((result.web_sections || []).map(row => [row.id, row.visible_draft])) };
+  result.web_pub = { values: Object.fromEntries(content.filter(row => row.published_value !== null && row.key !== '__testimonials_snapshot').map(row => [row.key, row.published_value])), show: Object.fromEntries((result.web_sections || []).map(row => [row.id, row.visible_published])), publishedAt: content.find(row => row.published_at)?.published_at, testimonials: snapshot ? JSON.parse(snapshot) : [] };
   delete result.web_content;
   return result;
 }
 
 export async function saveRecord(table, record, { isUpdate = false, role } = {}) {
   if (table === 'website_draft' || table === 'website_published') {
-    const rows = Object.entries(record.values || {}).map(([key, value]) => ({
-      key, draft_value: table === 'website_draft' ? value : undefined, published_value: table === 'website_published' ? value : undefined,
-      published_at: table === 'website_published' ? record.publishedAt : undefined,
-    }));
-    const sectionRows = Object.entries(record.show || {}).map(([id, visible]) => ({
-      id, ...(table === 'website_draft' ? { visible_draft: visible } : { visible_published: visible }),
-    }));
-    if (sectionRows.length) {
-      const { error: sectionError } = await supabase.from('website_sections').upsert(sectionRows, { onConflict: 'id' });
-      if (sectionError) throw sectionError;
-    }
-    if (!rows.length) return;
-    const { error } = await supabase.from('website_content').upsert(rows, { onConflict: 'key' });
+    const { error } = await supabase.rpc('save_website_snapshot', {
+      p_mode: table === 'website_draft' ? 'draft' : 'published',
+      p_values: record.values || {},
+      p_sections: record.show || {},
+      p_published_at: table === 'website_published' ? record.publishedAt : null,
+      p_testimonials: table === 'website_published' ? record.testimonials || [] : [],
+    });
     if (error) throw error;
     return;
   }
@@ -250,6 +276,12 @@ export async function updateContactSubmission(id, updates) {
   if (error) throw error;
 }
 
+export async function updateWebsiteRequest(id, status, client = supabase) {
+  const { data, error } = await client.from('website_requests').update({ status }).eq('id', id).select('id').single();
+  if (error) throw error;
+  if (!data) throw new Error('The callback request could not be found.');
+}
+
 export async function uploadFile(bucket, path, file, options = {}) {
   const { error } = await supabase.storage.from(bucket).upload(path, file, { upsert: false, ...options });
   if (error) throw error;
@@ -262,8 +294,8 @@ export async function signedUrl(bucket, path, seconds = 300) {
   return data.signedUrl;
 }
 
-export async function nextDocumentNumber(kind) {
-  const { data, error } = await supabase.rpc('next_document_number', { p_kind: kind });
+export async function nextDocumentNumber(kind, client = supabase) {
+  const { data, error } = await client.rpc('next_document_number', { p_kind: kind });
   if (error) throw error;
   return data;
 }

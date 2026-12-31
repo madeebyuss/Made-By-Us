@@ -14,6 +14,26 @@ test('approved media slot URLs are applied and unsafe URLs are ignored', () => {
   const unsafe = applyContent(html, { mediaSlots: [{ id: 'hero', url: 'javascript:alert(1)' }] });
   assert.ok(!unsafe.includes('javascript:alert(1)'));
 });
+test('published testimonials render in order with escaping, optional rating, and no fabricated details', () => {
+  const output = applyContent(html, { testimonials: [
+    { name: 'A & B', designation: 'Founder', company: 'Studio <One>', text: 'Helpful, thoughtful service.', rating: 5, photo: 'https://images.example.com/profile.jpg', order: 2 },
+    { name: 'Second Client', company: '', text: 'The result met our needs.', rating: null, photo: '', order: 1 },
+    { name: 'Unpublished Client', text: 'This unpublished feedback must stay private.', visible: false },
+    { name: '<script>alert(1)</script>', text: 'Short.' },
+    { name: 'Bad image', text: 'This image should not render.', photo: 'javascript:alert(1)' },
+  ] });
+  assert.ok(output.includes('const TESTIMONIALS=[{"name":"Second Client"'));
+  assert.ok(output.includes(String.raw`"name":"A \u0026 B"`));
+  assert.ok(output.includes(String.raw`"company":"Studio \u003cOne\u003e"`));
+  assert.ok(output.includes('"designation":"Founder"'));
+  assert.ok(html.includes('[t.designation,t.company].filter(Boolean).map(esc)'));
+  assert.ok(output.includes('aria-label="Rating ${t.rating} out of 5"'));
+  assert.ok(output.includes('https://images.example.com/profile.jpg'));
+  assert.ok(!output.includes('Unpublished Client'));
+  assert.ok(!output.includes('javascript:alert(1)'));
+  assert.ok(!output.includes('<script>alert(1)</script>'));
+  assert.ok(!output.includes('undefined Â· undefined'));
+});
 test('live project demos, the existing services, and requested service updates are represented', () => {
   for (const url of [
     'https://real-estate-594bib.freebuff.site/',
@@ -45,12 +65,13 @@ test('live project demos, the existing services, and requested service updates a
 });
 test('live project cards reference captured website screenshots', () => {
   assert.ok(html.includes('class="browser-frame"'));
-  for (const image of ['real-estate.jpg', 'gym.jpg', 'ecommerce.jpg', 'carepoint.jpg', 'edunest.jpg', 'dinecraft.jpg']) {
+  for (const image of ['real-estate.webp', 'gym.webp', 'ecommerce.webp', 'carepoint.webp', 'edunest.webp', 'dinecraft.webp']) {
     assert.ok(html.includes(`'${image}'`), `missing project data entry: ${image}`);
     const file = new URL(`../apps/website/assets/projects/${image}`, import.meta.url);
     assert.ok(fs.existsSync(file) && fs.statSync(file).size > 0, `missing preview asset: ${image}`);
   }
-  assert.ok(html.includes('src="assets/projects/${p[11]}"'), 'missing project screenshot template');
+  assert.ok(html.includes('src="assets/projects/${p[11].replace'), 'missing optimized project screenshot template');
+  assert.ok(html.includes('srcset="assets/projects/'), 'missing responsive project screenshot srcset');
 });
 test('the opening logo draw geometry and timing remain unchanged', () => {
   assert.ok(html.includes('#ld path{stroke-dasharray:100;stroke-dashoffset:100;animation:dr 1.3s .1s cubic-bezier(.6,0,.2,1) forwards}'));
@@ -64,3 +85,4 @@ test('glass styling preserves the original circular badge animation and position
   assert.ok(html.includes('.hb{position:absolute;left:clamp(1.2rem,4vw,3.5rem);bottom:2.2rem;top:auto;right:auto;margin:0;width:104px;height:104px;z-index:3}'));
   assert.ok(html.includes('@media(max-width:900px){.hero{padding-bottom:8rem}.hb{width:84px;height:84px;bottom:1.6rem;left:1.1rem}}'));
 });
+
