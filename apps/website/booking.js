@@ -18,7 +18,7 @@
     async cancel(ref, token) { const l = load(), b = l.find((x) => x.ref === ref && x.token === token); if (!b) throw { code: 'not_found' }; b.status = 'cancelled'; save(l); },
     async reschedule(ref, token, start) { const l = load(), b = l.find((x) => x.ref === ref && x.token === token); if (!b) throw { code: 'not_found' }; if (!B.isSlotAvailable(start, mctx(b.id))) throw { code: 'slot_unavailable' }; b.startAt = new Date(start).toISOString(); b.endAt = new Date(+new Date(start) + S.settings.slotMinutes * 60000).toISOString(); save(l); return view(b); },
   };
-  async function http(path, opts) { let r; try { r = await fetch(C.apiUrl.replace(/\/$/, '') + path, { headers: { 'content-type': 'application/json', ...(C.anonKey ? { apikey: C.anonKey } : {}) }, ...opts }); } catch { throw { code: 'network' }; } const j = await r.json().catch(() => ({})); if (!r.ok) throw { code: j.error?.code || 'server_error', message: j.error?.message, fields: j.error?.fields }; return j; }
+  async function http(path, opts = {}) { let r; const { headers: extraHeaders, ...rest } = opts; try { r = await fetch(C.apiUrl.replace(/\/$/, '') + path, { ...rest, headers: { 'content-type': 'application/json', ...(C.anonKey ? { apikey: C.anonKey } : {}), ...(extraHeaders || {}) } }); } catch { throw { code: 'network' }; } const j = await r.json().catch(() => ({})); if (!r.ok) throw { code: j.error?.code || 'server_error', message: j.error?.message, fields: j.error?.fields }; return j; }
   const api = {
     dates: async (month) => { const j = await http('/availability?month=' + month); if (j.timezone) S.settings.timezone = j.timezone; return j.dates; }, slots: async (date) => (await http('/slots?date=' + date)).slots,
     book: (i) => http('/book', { method: 'POST', body: JSON.stringify(i) }), get: async (ref, token) => (await http(`/manage?ref=${encodeURIComponent(ref)}&token=${encodeURIComponent(token)}`)).booking,
@@ -27,6 +27,7 @@
   const A = LIVE ? api : mock;
 
   async function sendCallback(input) {
+    if (!LIVE) return { ok: true, preview: true };
     const endpoint = C.apiUrl.replace(/\/booking\/?$/, '/website-request');
     let response;
     try {
@@ -37,7 +38,7 @@
       });
     } catch { throw { code: 'network' }; }
     const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw { code: 'server_error', message: result.error || 'Could not submit your callback request.' };
+    if (!response.ok) throw { code: result.error === 'origin_not_allowed' ? 'origin_not_allowed' : 'server_error', message: result.error || 'Could not submit your callback request.' };
     return result;
   }
   // ---------- state + helpers
@@ -45,7 +46,7 @@
   const fmt = (b) => B.formatSlot(b.start, b.end, TZ), today = () => B.localParts(new Date(), TZ).date, monthOf = (d) => d.slice(0, 7);
   const monthLabel = (m) => new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(m + '-01T00:00:00Z'));
   const nextMonth = (m, n) => { const d = new Date(m + '-01T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() + n); return d.toISOString().slice(0, 7); };
-  const errText = (e) => ({ slot_unavailable: 'That time is no longer available. Please choose another slot.', network: 'We could not reach the booking service. Please check your connection and try again.', not_configured: 'Online booking is not available yet. Please use the contact form instead.', too_many: 'This email already has several upcoming bookings.', not_found: 'We could not find that booking.', calendar_error: e.message }[e.code] || e.message || 'Something went wrong. Please try again.');
+  const errText = (e) => ({ slot_unavailable: 'That time is no longer available. Please choose another slot.', network: 'We could not reach the booking service. Please check your connection and try again.', not_configured: 'Online booking is not available yet. Please use the contact form instead.', origin_not_allowed: 'This website address is not authorized to submit requests. Please use the contact details or try again later.', too_many: 'This email already has several upcoming bookings.', not_found: 'We could not find that booking.', calendar_error: e.message }[e.code] || e.message || 'Something went wrong. Please try again.');
   let dlg, body;
   function build() {
     if (dlg) return;
@@ -123,7 +124,7 @@
   }
   function callbackDone() {
     head('Callback requested');
-    body.innerHTML = `<div class="bk-ok"><span class="bk-tick" aria-hidden="true">√</span><p>Thank you. Your callback request has been received. We will contact you using the phone number you provided.</p></div><div class="bk-f"><button type="button" class="bk-btn" data-act="close">Close</button></div>`;
+    body.innerHTML = `<div class="bk-ok"><span class="bk-tick" aria-hidden="true">✓</span><p>${LIVE ? 'Thank you. Your callback request has been received. We will contact you using the phone number you provided.' : 'Preview mode: no callback request was sent to the backend.'}</p></div><div class="bk-f"><button type="button" class="bk-btn" data-act="close">Close</button></div>`;
   }
   function paint() { ({ choice: choose, callback: callbackForm, callbackDone, pick, details, review, done, manage: () => manage(st.booking) }[st.step] || pick)(); }
   // ---------- interactions
@@ -155,6 +156,10 @@
     const name = $('#bk-c-name', dlg).value.trim();
     const phone = $('#bk-c-phone', dlg).value.trim();
     const email = $('#bk-c-email', dlg).value.trim();
+    const preferredTime = $('#bk-c-time', dlg).value.trim();
+    const message = $('#bk-c-message', dlg).value.trim();
+    const website = $('#bk-c-website', dlg).value;
+    st.form = { ...st.form, name, phone, email, preferredTime, message };
     if (name.length < 2) { st.err = 'Please enter your name.'; return paint(); }
     if (phone.replace(/\D/g, '').length < 7) { st.err = 'Please enter a valid phone number.'; return paint(); }
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { st.err = 'Please enter a valid email address.'; return paint(); }
@@ -163,9 +168,9 @@
     try {
       await sendCallback({
         name, phone, email,
-        preferredTime: $('#bk-c-time', dlg).value.trim(),
-        message: $('#bk-c-message', dlg).value.trim(),
-        website: $('#bk-c-website', dlg).value
+        preferredTime,
+        message,
+        website
       });
       st.step = 'callbackDone'; st.err = ''; callbackDone();
     } catch (error) {
